@@ -15,7 +15,9 @@
 <meta name="twitter:title" content="Workstation: Tiffany, a living desktop for Windows">
 <meta name="twitter:description" content="Claude, your PC and your games in one living 3D desktop.">
 <meta name="twitter:image" content="https://adazan21.github.io/tiffany/media/poster.jpg">
+<script>if (matchMedia('(max-width: 820px)').matches && !/[?&]desktop/.test(location.search)) document.documentElement.classList.add('phone')</script>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="phone.css">
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
@@ -100,6 +102,7 @@
     <p><a class="btn main" href="https://github.com/Adazan21/workstation" rel="noopener">See the code on GitHub</a></p>
   </section>
 </div>
+<script src="phone.js"></script>
 <script type="module" src="site.js"></script>
 </body>
 </html>

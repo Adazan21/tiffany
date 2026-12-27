@@ -10,7 +10,7 @@ const TAU = Math.PI * 2, N = 6400, mix = (a, b, k) => a + (b - a) * k, cl = (x, 
 const TINT = { home: [.4, .65, 1], film: [1, .56, .42], live: [.25, .95, .65], does: [.45, .68, 1], games: [.72, .45, 1], get: [1, .8, .35], source: [.62, .78, .95] }
 
 let W3 = null
-try { W3 = world(canvas) } catch (e) { console.error(e); body.classList.add('flat') }
+try { W3 = document.documentElement.classList.contains('phone') ? null : world(canvas) } catch (e) { console.error(e); body.classList.add('flat') } /* phones get phone.js's page, without the 3D scene */
 const D = W3?.data, A = new Float32Array(N * 12)
 function put(i, x, y, z, w, h, e, r, g, b, l, turn = 0, roll = 0) { const o = i * 12; A[o] = x; A[o + 1] = y; A[o + 2] = z; A[o + 3] = turn; A[o + 4] = w; A[o + 5] = h; A[o + 6] = e; A[o + 7] = roll; A[o + 8] = r; A[o + 9] = g; A[o + 10] = b; A[o + 11] = l }
 

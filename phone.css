@@ -1,0 +1,23 @@
+/* the phone version (phone.js): one column, the trailer first */
+html.phone body > *:not(#phone):not(#sharemenu):not(#sharenote) { display: none !important }
+html.phone body { overflow: auto; background: #000 }
+#phone { max-width: 560px; margin: 0 auto; padding: 22px 18px 40px; color: var(--text, #eef1f7); font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif }
+#phone header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 26px }
+#phone header b { font: 700 22px/1 Bahnschrift, 'Segoe UI', sans-serif; letter-spacing: .02em; background: linear-gradient(90deg, #ff8a5c, #ffc371); -webkit-background-clip: text; background-clip: text; color: transparent }
+#phone header span { color: #8790a3; font-size: 13px }
+#phone h1 { margin: 0 0 10px; font: 700 34px/1.05 Bahnschrift, 'Segoe UI', sans-serif }
+#phone .plead { margin: 0 0 20px; color: #b6bdcc; font-size: 15px; line-height: 1.5 }
+#phone .pfilm { position: relative; border-radius: 16px; overflow: hidden; background: #050608; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 18px 50px rgba(0,0,0,.7), 0 0 60px -20px rgba(255,138,92,.45) }
+#phone .pfilm video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000 }
+#phone .pbig { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 0 40px rgba(255,138,92,.6); cursor: pointer }
+#phone .pbig span { position: absolute; left: 31px; top: 24px; border-left: 22px solid #000; border-top: 14px solid transparent; border-bottom: 14px solid transparent }
+#phone .pbig[hidden] { display: none }
+#phone .prow { display: flex; gap: 10px; margin: 16px 0 10px }
+#phone .prow .btn { flex: 1; text-align: center; padding: 13px 10px; border-radius: 12px; font-size: 15px }
+#phone .pnote { color: #8790a3; font-size: 13px; line-height: 1.45; margin: 0 0 30px }
+#phone .proad h2 { font: 600 20px Bahnschrift, 'Segoe UI', sans-serif; margin: 0 0 12px }
+#phone .pstage { --c: #5b9bff; margin: 0 0 18px; padding-left: 16px; border-left: 2px solid var(--c) }
+#phone .pstage.now { --c: #35d399 } #phone .pstage.next { --c: #f5b44a }
+#phone .pstage h3 { margin: 0 0 8px; font: 600 17px Bahnschrift, 'Segoe UI', sans-serif } #phone .pstage h3 small { margin-left: 6px; color: var(--c); font-size: 11px; letter-spacing: .06em; text-transform: uppercase }
+#phone .pstage ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px } #phone .pstage li { color: #b6bdcc; font-size: 14px; line-height: 1.45 } #phone .pstage li b { color: #eef1f7 }
+#phone footer { margin-top: 26px; text-align: center } #phone footer a { color: #8790a3; font-size: 13px }
