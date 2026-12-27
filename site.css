@@ -1,0 +1,135 @@
+/* Workstation's web page, dressed as the desktop: names around the edge, the core in the middle, glass that opens over the scene. */
+:root { --text: #eef1f7; --soft: #b9c2d4; --dim: #7d879b; --line: rgba(255,255,255,.1); --glass: rgba(0,0,0,.86); --accent: #6aa0ff; --tint: 106,160,255; color-scheme: dark }
+* { box-sizing: border-box }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--text); font: 16px/1.5 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif }
+a { color: rgb(var(--tint)) }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; text-decoration: none; transition: background .2s, transform .2s }
+.btn:hover { background: rgba(255,255,255,.12) }
+.btn.main { background: rgb(var(--tint)); border-color: transparent; color: #060a12 }
+.btn.main:hover { filter: brightness(1.08) }
+.btn:focus-visible, .spot:focus-visible, #ask:focus-visible { outline: 2px solid rgb(var(--tint)); outline-offset: 3px }
+
+#countlabel { position: fixed; top: 0; left: 0; transform: translate(-50%, -100%); margin: 0; font: 600 11px/1 'Segoe UI Variable Text', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--soft); opacity: .85; transition: opacity .5s; will-change: transform; pointer-events: none }
+#countlabel span { color: var(--dim) }
+
+/* the names around the edge */
+.spot { position: fixed; width: min(380px, 26vw); padding: 0; background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; text-shadow: 0 1px 14px #000, 0 0 3px #000; opacity: .72; transition: opacity .35s, transform .6s cubic-bezier(.2,.85,.2,1) }
+.spot h2 { margin: 0; font: 600 19px/1.2 'Segoe UI Variable Display', 'Segoe UI', sans-serif; opacity: .85 }
+.spot b { display: block; font: 600 30px/1.1 Bahnschrift, 'Segoe UI Variable Display', sans-serif; font-stretch: 87% }
+.spot.right { text-align: right }
+.spot[data-col="0"] { left: 44px } .spot[data-col="2"] { right: 44px }
+.spot:nth-child(1), .spot:nth-child(4) { top: 7vh } .spot:nth-child(2), .spot:nth-child(5) { top: 33vh } .spot:nth-child(3), .spot:nth-child(6) { top: 59vh }
+.spot:hover, .spot.on { opacity: 1; transform: translateX(6px) } .spot.right:hover, .spot.right.on { transform: translateX(-6px) }
+body.hovering .spot:not(.on) { opacity: .4 }
+body.open .spot { opacity: 0; pointer-events: none }
+
+/* the message in the middle */
+#hero { position: fixed; left: 50%; top: 63vh; transform: translateX(-50%); width: min(820px, 90vw); text-align: center; transition: opacity .5s, transform .7s cubic-bezier(.2,.85,.2,1) }
+#hero .when { margin: 0 0 6px; color: var(--soft); font-size: 14px }
+#hero h1 { margin: 0; font: 600 clamp(40px, 5.4vw, 84px)/1.02 Bahnschrift, 'Segoe UI Variable Display', sans-serif; font-stretch: 87%; letter-spacing: .01em; text-shadow: 0 6px 40px rgba(0,0,0,.7) }
+#hero .sub { margin: 12px auto 22px; max-width: 640px; color: var(--soft); font-size: 18px }
+#hero .go { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap }
+body.open #hero { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(20px) }
+
+/* the glass that opens over the scene */
+#panel { position: fixed; top: 30px; right: 30px; bottom: 110px; left: 36vw; display: flex; flex-direction: column; border-radius: 24px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); opacity: 0; transform: translateX(40px); transition: opacity .45s, transform .7s cubic-bezier(.2,.85,.2,1) }
+#panel[hidden] { display: flex; visibility: hidden }
+body.open #panel { opacity: 1; transform: none; visibility: visible }
+#panel header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid var(--line) }
+#panel h2 { margin: 0; font: 600 22px/1.2 'Segoe UI Variable Display', sans-serif }
+#pbody { flex: 1; overflow: auto; padding: 22px 24px 28px; scrollbar-width: thin }
+#pbody .lead { margin-top: 0; font-size: 18px; color: var(--text) }
+#pbody .note { color: var(--soft); font-size: 14px }
+#pbody h3 { margin: 18px 0 8px; font-size: 17px }
+#pbody video, #pbody .wide { width: 100%; border-radius: 16px; background: #000; display: block; aspect-ratio: 16 / 9; object-fit: cover }
+#pbody .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #000 }
+#pbody .frame iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0 }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px } .cards.two { margin-top: 14px }
+.cards article { padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.045); border: 1px solid var(--line) }
+.cards h3 { margin: 0 0 6px !important; font-size: 16px !important } .cards p { margin: 0; color: var(--soft); font-size: 14.5px }
+.list { padding-left: 20px; color: var(--soft) } .list li { margin: 4px 0 }
+code { padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.08); font-size: 14px }
+
+/* the arrow at the left edge, as on the desktop */
+#edge { position: fixed; left: 0; top: 50%; width: 34px; height: 120px; margin-top: -60px; border: 0; border-radius: 0 14px 14px 0; background: rgba(255,255,255,.08); color: var(--text); font-size: 26px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s, background .2s }
+body.open #edge { opacity: .55; pointer-events: auto } #edge:hover { opacity: 1; background: rgba(var(--tint), .35) }
+
+/* the bar */
+#bar { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(980px, calc(100vw - 60px)); display: flex; gap: 8px; align-items: center; padding: 8px 9px 8px 18px; border-radius: 18px; background: rgba(0,0,0,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(var(--tint), .35); box-shadow: 0 14px 44px rgba(0,0,0,.5), 0 0 40px rgba(var(--tint), .12); transition: left .7s cubic-bezier(.2,.85,.2,1), width .7s cubic-bezier(.2,.85,.2,1), border-color .5s }
+body.open #bar { left: calc(36vw + (100vw - 36vw - 30px) / 2); width: calc(100vw - 36vw - 30px) }
+#ask { flex: 1; min-width: 0; height: 42px; background: none; border: 0; outline: 0; color: var(--text); font-family: inherit; font-size: 18px; font-weight: 500 }
+#ask::placeholder { color: var(--dim) }
+#answer { position: absolute; left: 0; right: 0; bottom: calc(100% + 12px); padding: 16px 20px; border-radius: 16px; background: rgba(0,0,0,.95); border: 1px solid var(--line); color: var(--text); font-size: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5) }
+#answer b { color: rgb(var(--tint)); margin-right: 6px }
+
+@media (max-width: 860px) {
+  html, body { overflow: auto }
+  .spot { position: static; width: auto; opacity: 1; text-align: left !important; transform: none !important }
+  #spots { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; padding: 90px 22px 0 }
+  .spot b { font-size: 22px }
+  #hero { position: relative; left: auto; top: auto; transform: none; margin: 40vh auto 140px }
+  #panel { left: 12px; right: 12px; top: 12px; bottom: 96px }
+  body.open #bar, #bar { left: 50%; width: calc(100vw - 24px) }
+}
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important } }
+
+/* the next name to look at: its words run through the colours and it breathes, so the eye goes there */
+.spot.next { opacity: 1 !important; animation: breathe 1.8s ease-in-out infinite }
+.spot.next[data-col="0"] { transform-origin: 0 50% } .spot.next[data-col="2"] { transform-origin: 100% 50% }
+.spot.next h2, .spot.next b { background: linear-gradient(90deg, #ff5f6d, #ffc371, #47e891, #4fc3ff, #a66bff, #ff5f6d); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; animation: rgbflow 3.2s linear infinite }
+@keyframes rgbflow { to { background-position: 300% 0 } }
+@keyframes breathe { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.07) } }
+@media (prefers-reduced-motion: reduce) { .spot.next, .spot.next h2, .spot.next b { animation: none } }
+
+/* the guide butterfly flies over the scene and under the words */
+#fly { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1 }
+.spot, #hero, #bar, #panel, #countlabel { z-index: 2 }
+
+/* hovering a name turns its words into a small preview of what it opens; the name the guide lit keeps a moving RGB border round it */
+.spot h2, .spot b { transition: opacity .3s, transform .45s cubic-bezier(.2,.85,.2,1), filter .3s }
+.spot .pv { position: absolute; top: -4px; width: min(250px, 18vw); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; opacity: 0; transform: scale(.8) translateY(-6px); filter: blur(6px); transition: opacity .35s, transform .5s cubic-bezier(.2,.85,.2,1), filter .35s; pointer-events: none; background: #070a12; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 18px 50px rgba(0,0,0,.55) }
+.spot[data-col="0"] .pv { left: 0; transform-origin: 0 0 } .spot[data-col="2"] .pv { right: 0; transform-origin: 100% 0 }
+.spot .pv video, .spot .pv img { width: 100%; height: 100%; object-fit: cover; display: block }
+.spot:hover .pv, .spot:focus-visible .pv { opacity: 1; transform: none; filter: none }
+.spot:hover h2, .spot:hover b, .spot:focus-visible h2, .spot:focus-visible b { opacity: 0; transform: translateY(-10px) scale(.9); filter: blur(4px) }
+.spot .pv.card { display: grid; place-content: center; text-align: center; gap: 2px; background: radial-gradient(circle at 50% 40%, rgba(var(--tint), .28), #070a12 70%) }
+.spot .pv.card i { font: 600 46px/1 Bahnschrift, 'Segoe UI Variable Display', sans-serif; font-style: normal; font-stretch: 87%; color: var(--text) }
+.spot .pv.card small { color: var(--soft); font-size: 13px }
+.spot.next .pv { border: 2px solid transparent; background: linear-gradient(#070a12, #070a12) padding-box, linear-gradient(90deg, #ff5f6d, #ffc371, #47e891, #4fc3ff, #a66bff, #ff5f6d) border-box; background-size: 100% 100%, 300% 100%; animation: rgbflow 3.2s linear infinite; box-shadow: 0 0 24px rgba(150, 120, 255, .5), 0 18px 50px rgba(0, 0, 0, .55) }
+.spot.next .pv.card { background: radial-gradient(circle at 50% 40%, rgba(var(--tint), .28), #070a12 70%) padding-box, linear-gradient(90deg, #ff5f6d, #ffc371, #47e891, #4fc3ff, #a66bff, #ff5f6d) border-box; background-size: 100% 100%, 300% 100% }
+@media (max-width: 860px) { .spot .pv { display: none } .spot:hover h2, .spot:hover b { opacity: 1; transform: none; filter: none } }
+
+/* What it does: the features down the left, the one you point at plays big on the right; on its own it plays through them in turn */
+.show { display: grid; grid-template-columns: minmax(260px, 32%) 1fr; gap: 26px; align-items: center; min-height: 100% }
+.feats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px }
+.feats li { position: relative; padding: 12px 14px 14px; border-radius: 14px; cursor: pointer; overflow: hidden; transition: background .25s }
+.feats li b { display: block; font: 600 17px/1.25 'Segoe UI Variable Display', 'Segoe UI', sans-serif; color: var(--soft); transition: color .25s }
+.feats li span { display: block; max-height: 0; opacity: 0; color: var(--soft); font-size: 14px; line-height: 1.45; transition: max-height .45s cubic-bezier(.2,.85,.2,1), opacity .3s, margin .3s }
+.feats li i { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 2px; border-radius: 2px; background: rgba(255,255,255,.08) }
+.feats li i::after { content: ''; position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); background: rgb(var(--tint)); border-radius: 2px }
+.feats li:hover { background: rgba(255,255,255,.04) }
+.feats li.on { background: rgba(var(--tint), .1) }
+.feats li.on b { color: var(--text) }
+.feats li.on span { max-height: 80px; opacity: 1; margin-top: 4px }
+.stage { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid rgba(var(--tint), .35); box-shadow: 0 0 40px rgba(var(--tint), .18), 0 24px 70px rgba(0,0,0,.5) }
+.stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s }
+.stage video.on { opacity: 1 }
+@media (max-width: 1100px) { .show { grid-template-columns: 1fr } .stage { order: -1 } }
+
+/* the trailer and its quality button */
+#pbody .filmbox { position: relative }
+#pbody .filmbox .q { position: absolute; top: 12px; right: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(8,12,20,.7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--text); font: 600 12px/1 'Segoe UI Variable Text', sans-serif; letter-spacing: .04em; cursor: pointer; opacity: .75; transition: opacity .2s }
+#pbody .filmbox:hover .q { opacity: 1 }
+/* What it does, wider: the clip across the top as big as the panel allows, the features as a row under it */
+.show { display: flex; flex-direction: column; gap: 18px; min-height: 100%; justify-content: center }
+.show .stage { order: -1; width: min(100%, calc((100vh - 400px) * 16 / 9)); margin: 0 auto }
+.show .feats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; width: min(100%, calc((100vh - 400px) * 16 / 9)); margin: 0 auto }
+.show .feats li { padding: 10px 12px 16px }
+.show .feats li b { font-size: 15px }
+.show .feats li span { font-size: 13px }
+@media (max-width: 1100px) { .show .feats { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+/* not released yet: the free card and the button say Coming soon */
+.spot .pv.card i.soon { font-size: 34px; letter-spacing: .01em }
+.btn.soon { cursor: default; opacity: .85; pointer-events: none }

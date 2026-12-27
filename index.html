@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workstation: Tiffany, a living desktop for Windows</title>
+<meta name="description" content="Workstation turns Windows into one living space: Claude, your PC and your games in one 3D desktop, with Tiffany at the centre. Free and open source.">
+<meta property="og:title" content="Workstation: Tiffany, a living desktop for Windows">
+<meta property="og:description" content="Claude, your PC and your games in one living 3D desktop. Free and open source.">
+<meta property="og:image" content="media/poster.jpg">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<p id="countlabel">Tokens written today <span>· sample</span></p>
+
+<nav id="spots" aria-label="Parts of the page">
+  <button class="spot" data-id="film" data-col="0"><h2>The film</h2><b>Trailer</b><span class="pv"><video muted loop playsinline preload="none" poster="media/pv-film.jpg" data-v="pv-film"></video></span></button>
+  <button class="spot" data-id="live" data-col="0"><h2>See it live</h2><b>Try it now</b><span class="pv"><img src="media/pv-live.jpg" alt=""></span></button>
+  <button class="spot" data-id="does" data-col="0"><h2>What it does</h2><b>7 parts</b><span class="pv"><img src="media/pv-does.jpg" alt=""></span></button>
+  <button class="spot right" data-id="games" data-col="2"><h2>Game mode</h2><b>Every account</b><span class="pv"><video muted loop playsinline preload="none" poster="media/pv-games.jpg" data-v="pv-games"></video></span></button>
+  <button class="spot right" data-id="get" data-col="2"><h2>Get it</h2><b>Free</b><span class="pv card"><i class="soon">Coming soon</i><small>Free for Windows 10 &amp; 11</small></span></button>
+  <button class="spot right" data-id="source" data-col="2"><h2>Open source</h2><b>MIT</b><span class="pv card"><i>MIT</i><small>every line, on GitHub</small></span></button>
+</nav>
+
+<section id="hero">
+  <p class="when" id="when"></p>
+  <h1>Your desktop, alive.</h1>
+  <p class="sub">Workstation turns Windows into one living space: Claude, your PC and your games, with Tiffany at the centre.</p>
+  <div class="go"><button class="btn main" data-open="film">Watch the film</button><button class="btn" data-open="live">Try it in your browser</button></div>
+</section>
+
+<aside id="panel" aria-live="polite" hidden>
+  <header><h2 id="ptitle"></h2><button class="btn" id="back" type="button">Back</button></header>
+  <div id="pbody"></div>
+</aside>
+<button id="edge" type="button" aria-label="Back to the overview">‹</button>
+
+<form id="bar" autocomplete="off">
+  <input id="ask" aria-label="Ask Tiffany about Workstation" placeholder="Ask Tiffany about Workstation">
+  <button class="btn main" type="submit">Ask</button>
+  <div id="answer" role="status" hidden></div>
+</form>
+
+<div id="parts" hidden>
+  <section data-id="film" data-title="The film">
+    <div class="filmbox"><video id="film" controls playsinline preload="none" poster="media/poster.jpg"></video><button class="q" type="button" title="Picture quality">Auto</button></div>
+    <p class="note">Drawn with the desktop's own 3D engine. <a href="#live" data-open="live">See the real thing running</a>.</p>
+  </section>
+  <section data-id="live" data-title="See it live">
+    <p class="lead">This is the real desktop, running in your browser right now. Hover the names around the edge, open a part, type in the bar.</p>
+    <div class="frame"><iframe title="The Workstation desktop with sample data" loading="lazy" data-src="desk/jarvis/index.html"></iframe></div>
+    <p class="note">The chats and numbers are samples. On your PC it shows your own, and Claude answers in it. <a href="desk/jarvis/index.html" target="_blank" rel="noopener">Open it full screen</a></p>
+  </section>
+  <section data-id="does" data-title="What it does">
+    <div class="show">
+      <ol class="feats">
+        <li data-clip="chat"><b>Claude Code, built in</b><span>Every session is a conversation here, and the core spells out what it's doing.</span><i></i></li>
+        <li data-clip="tokens"><b>Tokens, live</b><span>Today's count rolls up as Claude writes. Your limits sit right under it.</span><i></i></li>
+        <li data-clip="projects"><b>Your projects</b><span>Each one a block in a city. The busy ones glow.</span><i></i></li>
+        <li data-clip="pc"><b>Your whole PC</b><span>Heat, load and memory, and the scene feels it when your PC works hard.</span><i></i></li>
+        <li data-clip="brain"><b>The brain</b><span>Chats remember your projects and choices, and tidy their notes every night.</span><i></i></li>
+        <li data-clip="files"><b>Files and a viewer</b><span>Ask for a file or a video and it opens beside the chat.</span><i></i></li>
+        <li data-clip="voice"><b>Voice and lights</b><span>"Tiffany, set the mood." The desktop and your PC's lights change together.</span><i></i></li>
+      </ol>
+      <div class="stage"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video></div>
+    </div>
+  </section>
+  <section data-id="games" data-title="Game mode">
+    <img class="wide" src="media/games.jpg" alt="Game mode: a wall of game covers, one library for every store">
+    <div class="cards two">
+      <article><h3>Every Steam account at once</h3><p>All your accounts stay signed in. Pick who's playing, like on a console; if two accounts own a game, it asks which.</p></article>
+      <article><h3>One library</h3><p>Steam, Epic, Xbox and your other game folders, together. A controller works everywhere.</p></article>
+      <article><h3>Your shows too</h3><p>Netflix, YouTube, Twitch and Spotify sit right there, inside the same space.</p></article>
+      <article><h3>Never leave the desktop</h3><p>Discord and streaming open inside it, not in their own apps.</p></article>
+    </div>
+  </section>
+  <section data-id="get" data-title="Get it">
+    <p class="lead">Tiffany is almost ready. The first public release is coming soon, free.</p>
+    <h3>You need</h3>
+    <ul class="list"><li>Windows 10 or 11</li><li>Node.js 20 or newer</li><li>Claude Code, signed in to your Claude account</li><li>Microsoft Edge WebView2 (already part of Windows 11)</li></ul>
+    <p><span class="btn main soon" aria-disabled="true">Coming soon</span></p>
+    <p class="note">Workstation is free. Claude itself uses your own Claude plan.</p>
+  </section>
+  <section data-id="source" data-title="Open source">
+    <p class="lead">MIT licence. Read every line, change anything, make it yours.</p>
+    <ul class="list"><li>Your files, settings, brain notes and voice stay on your PC.</li><li>Chats go to Anthropic under your own Claude account, as they do in the Claude app.</li><li>Passwords and card numbers are never typed or stored by Claude.</li></ul>
+    <p><a class="btn main" href="https://github.com/Adazan21/workstation" rel="noopener">See the code on GitHub</a></p>
+  </section>
+</div>
+<script type="module" src="site.js"></script>
+</body>
+</html>
