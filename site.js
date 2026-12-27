@@ -3,6 +3,7 @@
 import { world } from './engine/world.js'
 import { cells } from './engine/font.js'
 import { butterfly } from './butterfly.js'
+import { roadmap, suggest, CORE_X, CORE_SC } from './road.js'
 
 const $ = s => document.querySelector(s), canvas = $('#scene'), body = document.body
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -12,6 +13,11 @@ const TINT = { home: [.4, .65, 1], film: [1, .56, .42], live: [.25, .95, .65], d
 let W3 = null
 try { W3 = document.documentElement.classList.contains('phone') ? null : world(canvas) } catch (e) { console.error(e); body.classList.add('flat') } /* phones get phone.js's page, without the 3D scene */
 const D = W3?.data, A = new Float32Array(N * 12)
+// the road map is built in the scene on a big enough screen with a capable graphics card; on a phone, a small window or a slow card it opens as a page like the others
+let gap = 16.7 /* how far apart pictures are here, smoothed */
+const weakGPU = (() => { try { const gl = canvas.getContext('webgl2'), x = gl?.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : '') } catch { return false } })()
+const RM = W3 ? roadmap({ W3, N, section: document.querySelector('#parts section[data-id="road"]'), calm }) : null
+const road3d = () => !!RM && !weakGPU && gap < 34 && innerWidth >= 1500 && innerHeight >= 820 && !matchMedia('(pointer: coarse)').matches
 function put(i, x, y, z, w, h, e, r, g, b, l, turn = 0, roll = 0) { const o = i * 12; A[o] = x; A[o + 1] = y; A[o + 2] = z; A[o + 3] = turn; A[o + 4] = w; A[o + 5] = h; A[o + 6] = e; A[o + 7] = roll; A[o + 8] = r; A[o + 9] = g; A[o + 10] = b; A[o + 11] = l }
 
 // the core: a ring of blocks, breathing; it slides aside when a part opens
@@ -32,32 +38,36 @@ let count = 184200 + Math.floor(Math.random() * 40000), want = count, burst = 0
 setInterval(() => { if (Math.random() < .18) burst = 30 + Math.random() * 60; if (burst > 0) { const n = Math.ceil(3 + Math.random() * 14); want += n; burst-- } }, 120)
 
 let ringAt = { x: innerWidth / 2, y: innerHeight * .45 } /* where the ring sits on screen, for the butterfly */
-const view = { col: [...TINT.home], off: 0, sc: 1, open: 0, aside: -14 }
+const view = { col: [...TINT.home], off: 0, sc: 1, open: 0, aside: -14, road: 0, sway: 1 }
 let target = 'home', open = null, last = performance.now(), t0 = last
 function frame(now) {
   requestAnimationFrame(frame); if (now - last < 15.5) return /* at most 60 frames a second, even on a 144 Hz screen */
   if (!W3 || document.hidden) return
+  gap += (Math.min(100, now - last) - gap) * .04
   const dt = Math.min(.05, (now - last) / 1000), t = (now - t0) / 1000 * (calm ? .35 : 1); last = now
   const k = 1 - Math.exp(-dt * 3.2), aim = TINT[open ?? target] ?? TINT.home
   for (let j = 0; j < 3; j++) view.col[j] = mix(view.col[j], aim[j], k)
   view.open = mix(view.open, open ? 1 : 0, 1 - Math.exp(-dt * 4))
-  const wide = innerWidth > 860, slide = wide ? view.open : 0
-  view.off = view.aside * sm(slide); view.sc = mix(1, .7, sm(slide))
+  const wide = innerWidth > 860, slide = wide ? view.open : 0, rm = !!RM && (RM.state === 'build' || RM.state === 'rest')
+  view.road = mix(view.road, rm ? 1 : 0, 1 - Math.exp(-dt * 5)); view.sway = rm ? (view.sway < .003 ? 0 : mix(view.sway, 0, 1 - Math.exp(-dt * 7))) : mix(view.sway, 1, 1 - Math.exp(-dt * 2)) /* with the road map out the camera holds still, so its words stay put */
+  view.off = view.aside * sm(slide); view.sc = mix(1, mix(.7, CORE_SC, view.road), sm(slide))
   count += Math.ceil((want - count) * Math.min(1, dt * 6))
   const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, W * H > 2.4e6 ? 1 : 1.5)
   if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr) }
-  let i = ring(0, t, view.col, view.off, view.sc); i = floor(i, t); i = digits(i, count.toLocaleString('en-US'), .19 * mix(1, .8, sm(slide)), view.off * .92, 5.2 - slide * .4)
+  let i = ring(0, t, view.col, view.off, view.sc); i = floor(i, t); i = digits(i, count.toLocaleString('en-US'), .19 * mix(1, .8, sm(slide)) * (1 - sm(view.road)), view.off * .92, 5.2 - slide * .4) /* the count steps back while the road map is out */
   for (; i < N; i++) put(i, 0, -40, 0, 0, 0, 0, 0, 0, 0, 0)
   D.set(A)
   const aspect = W / H, back = aspect < 1.2 ? 36 + (1.2 - aspect) * 18 : 33
-  W3.fly([Math.sin(t * .12) * 1.4, 3, back], [0, -.2, 0], .74, 0, 0, Math.sin(t * .1) * .01)
+  const rc = { core: [view.off, .6, 0], back, fov: .74, W, H, dpr, dt }, nb = RM ? RM.frame(now, rc) : 0 /* the road map's bricks, after the core's in the same buffer */
+  W3.fly([Math.sin(t * .12) * 1.4 * view.sway, 3, back], [0, -.2, 0], .74, 0, 0, Math.sin(t * .1) * .01 * view.sway)
+  RM?.place(rc)
   // with a part open, the core settles in the middle of the free space on the left; the count's label sits just above its digits
   { const r = W3.project([view.off, .6, 0]); ringAt = { x: r[0] / dpr, y: r[1] / dpr } }
-  if (open && wide) { const p0 = W3.project([view.off, .6, 0]), p1 = W3.project([view.off + 1, .6, 0]), s = (p1[0] - p0[0]) / dpr; if (s > 0) view.aside = mix(view.aside, view.aside + (W * .18 - p0[0] / dpr) / s, .2) }
+  if (open && wide) { const p0 = W3.project([view.off, .6, 0]), p1 = W3.project([view.off + 1, .6, 0]), s = (p1[0] - p0[0]) / dpr; if (s > 0) view.aside = mix(view.aside, view.aside + (W * mix(.18, CORE_X, view.road) - p0[0] / dpr) / s, .2) }
   const q = W3.project([view.off * .92, 5.2 - slide * .4 + 4.2 * .19 * mix(1, .8, sm(slide)), 0]); $('#countlabel').style.transform = `translate(${(q[0] / dpr).toFixed(1)}px,${(q[1] / dpr - 8).toFixed(1)}px) translate(-50%,-100%)`
   const tint = view.col, lp = new Float32Array(40), lc = new Float32Array(30)
   ;[[view.off, -2.6, 0, 9], [5, 6, 9, 9], [-6, 4, 6, 6]].forEach((l, j) => { lp.set(l, j * 4); lc.set(tint.map(v => v * v), j * 3) })
-  W3.draw(N, { still: false, sun: [.42, .8, .43], sunC: [.15, .18, .28], sky: [.016, .02, .034], lp, lc, centre: [0, 0, 0], reach: 26, fy: .5, soft: .12, night: .8, glow: .25, t, top: [0, 0, 0], low: [0, 0, 0], fog: .002 }) /* OLED black: pixels that show nothing are off */
+  W3.draw(N + nb, { still: false, sun: [.42, .8, .43], sunC: [.15, .18, .28], sky: [.016, .02, .034], lp, lc, centre: [0, 0, 0], reach: 26, fy: .5, soft: .12, night: .8, glow: .25, t, top: [0, 0, 0], low: [0, 0, 0], fog: .002 }) /* OLED black: pixels that show nothing are off */
   document.documentElement.style.setProperty('--tint', aim.map(v => Math.round(v * 255)).join(','))
 }
 requestAnimationFrame(frame)
@@ -103,6 +113,13 @@ document.addEventListener('click', e => { const a = e.target.closest('[data-open
 
 function show(id) {
   const src = document.querySelector(`#parts section[data-id="${id}"]`); if (!src) return
+  if (id === 'road' && road3d()) { /* the road map: the core slides aside as for any part, then lays its paths of bricks instead of opening glass */
+    if (open === 'road' && RM.state !== 'unbuild') return
+    stopFilm(); clearTimeout(close.hold); open = 'road'; $('#panel').hidden = true; $('#pbody').replaceChildren(); RM.build(performance.now())
+    body.classList.add('open', 'roadmode'); body.classList.remove('hovering'); document.querySelectorAll('.spot').forEach(s => s.classList.remove('on'))
+    history.replaceState(null, '', '#road'); RM.layer.querySelector('[data-road-back]').focus({ preventScroll: true }); return
+  }
+  if (open === 'road') { RM?.unbuild(performance.now()); body.classList.remove('roadmode') } /* from the road map straight to another part */
   stopFilm(); open = id; $('#ptitle').textContent = src.dataset.title; const b = $('#pbody'); b.replaceChildren(...[...src.children].map(n => n.cloneNode(true))); b.scrollTop = 0
   const f = b.querySelector('iframe[data-src]'); if (f) { f.src = f.dataset.src; fit() }
   const v = b.querySelector('#film'), q = b.querySelector('.filmbox .q'); if (v) { film(v, q); q.onclick = () => { pick = { Auto: '4K', '4K': '1440p', '1440p': 'Auto' }[pick] ?? 'Auto'; try { localStorage.setItem('ws-q', pick) } catch {} film(v, q) } }
@@ -122,13 +139,22 @@ function features(root) {
   clearInterval(features.t); features.t = setInterval(() => { if (!root.isConnected) return clearInterval(features.t); const v = vids[front]; if (v.duration) items[at]?.style.setProperty('--p', Math.min(1, v.currentTime / v.duration)) }, 100)
   play(0)
 }
-function close() { if (!open) return; stopFilm(); open = null; target = 'home'; body.classList.remove('open'); setTimeout(() => { if (!open) { $('#panel').hidden = true; $('#pbody').replaceChildren() } }, 700); history.replaceState(null, '', location.pathname) }
+function close() {
+  if (!open) return
+  if (open === 'road' && RM && RM.state !== 'off') { /* the paths go back into the core first, then it slides home */
+    if (RM.state === 'unbuild') return; RM.unbuild(performance.now()); history.replaceState(null, '', location.pathname)
+    close.hold = setTimeout(() => { if (open === 'road') { open = null; target = 'home'; body.classList.remove('open', 'roadmode') } }, calm ? 60 : 240); return
+  }
+  stopFilm(); open = null; target = 'home'; body.classList.remove('open'); setTimeout(() => { if (!open) { $('#panel').hidden = true; $('#pbody').replaceChildren() } }, 700); history.replaceState(null, '', location.pathname) }
 const stopFilm = () => $('#pbody video')?.pause()
-$('#back').onclick = close; $('#edge').onclick = close
+$('#back').onclick = close; $('#edge').onclick = close; if (RM) RM.layer.querySelector('[data-road-back]').onclick = close
 addEventListener('keydown', e => { if (e.key === 'Escape' && open) close() })
 // the live desktop is laid out at 1920 x 1080 and scaled to fit its frame, so it looks exactly as it does on a monitor
 function fit() { const fr = $('#pbody .frame'), f = fr?.querySelector('iframe'); if (f) f.style.transform = `scale(${fr.clientWidth / 1920})` }
-addEventListener('resize', fit)
+addEventListener('resize', () => { fit(); if (!RM) return; RM.resized(performance.now()); if (open === 'road' && (RM.state === 'build' || RM.state === 'rest') && !road3d()) show('road') /* too small for the scene now: the page instead */ })
+// the suggestion box at the end of the road map: it opens a GitHub issue in a new tab, nothing is sent from here
+document.addEventListener('submit', e => { const f = e.target.closest?.('form.suggest'); if (f) { e.preventDefault(); suggest(f) } })
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.matches?.('form.suggest textarea')) { e.preventDefault(); suggest(e.target.form) } })
 if (location.hash.length > 1) show(location.hash.slice(1))
 
 // the bar: Tiffany answers questions about Workstation, here on the page
