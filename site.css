@@ -142,3 +142,20 @@ body.open #bar { left: calc(36vw + (100vw - 36vw - 30px) / 2); width: calc(100vw
 #sharemenu a:hover, #sharemenu button:hover, #sharemenu a:focus-visible, #sharemenu button:focus-visible { background: rgba(255,255,255,.08) }
 #sharenote { position: fixed; z-index: 95; left: 50%; bottom: 96px; translate: -50% 12px; opacity: 0; pointer-events: none; padding: 10px 18px; border-radius: 12px; background: rgba(6,8,12,.94); box-shadow: 0 0 0 1px rgba(255,255,255,.1); color: var(--text); font: 500 14px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; transition: opacity .25s, translate .25s }
 #sharenote.on { opacity: 1; translate: -50% 0 }
+
+/* road map: three stages on one glowing line */
+.road { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; position: relative }
+.road::before { content: ''; position: absolute; left: 10px; right: 10px; top: 11px; height: 2px; background: linear-gradient(90deg, #35d399, #f5b44a 50%, rgba(91,155,255,.5)); opacity: .55; border-radius: 2px }
+.road > li { position: relative; padding-top: 34px }
+.road > li::before { content: ''; position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px rgba(0,0,0,.9), 0 0 18px var(--c) }
+.road .now { --c: #35d399 } .road .next { --c: #f5b44a } .road .later { --c: #5b9bff }
+.road .next::before { animation: roadpulse 1.8s ease-in-out infinite }
+@keyframes roadpulse { 50% { box-shadow: 0 0 0 4px rgba(0,0,0,.9), 0 0 30px var(--c) } }
+.road h3 { margin: 0 0 10px; font: 600 22px/1.1 Bahnschrift, 'Segoe UI Variable Display', sans-serif; color: var(--text) }
+.road h3 small { display: block; margin-top: 4px; font: 500 12px 'Segoe UI Variable Text', 'Segoe UI', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--c) }
+.road ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.road ul li { padding: 11px 13px; border-radius: 12px; background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c) 10%, transparent), rgba(255,255,255,.02) 60%); color: var(--soft); font-size: 14px; line-height: 1.45 }
+.road ul li b { color: var(--text) }
+.road .later ul li { opacity: .82 }
+@media (max-width: 900px) { .road { grid-template-columns: 1fr } .road::before { left: 11px; right: auto; top: 10px; bottom: 10px; width: 2px; height: auto; background: linear-gradient(#35d399, #f5b44a 50%, rgba(91,155,255,.5)) } .road > li { padding: 0 0 0 36px } }
+@media (prefers-reduced-motion: reduce) { .road .next::before { animation: none } }

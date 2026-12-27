@@ -138,13 +138,13 @@ const FAQ = [
   [/mac|linux|windows|os\b/, 'Windows 10 and 11, for now.', 'get'],
   [/download|install|get it|setup|where/, 'Download it from GitHub, unzip it and run Workstation.exe. Version 0.1 has no installer yet.', 'get'],
   [/need|require|spec|laptop|gpu|ram|slow|fast/, 'Windows 10 or 11, Node.js 20 and Claude Code. The 3D scales down on slower PCs: pick Balanced or Saver in Settings.', 'get'],
-  [/claude|anthropic|model|codex|ai\b/, 'Every Claude Code session becomes a conversation on your desktop, under your own Claude account. Other AIs like Codex or local models can join as helpers.', 'does'],
+  [/claude|anthropic|model|codex|ai\b/, 'Every Claude Code session becomes a conversation on your desktop, under your own Claude account. Other AIs like Codex or local models can join as helpers.', 'live'],
   [/game|steam|epic|xbox|controller/, 'Game mode keeps every Steam account signed in at once, with Epic and Xbox in the same library. Pick who\'s playing, like on a console.', 'games'],
   [/netflix|youtube|twitch|spotify|stream|show/, 'Netflix, YouTube, Twitch and Spotify open inside game mode, without leaving the desktop.', 'games'],
   [/privacy|data|safe|secure|password/, 'Your files, settings, brain notes and voice stay on your PC. Chats go to Anthropic under your account, as in the Claude app.', 'source'],
-  [/voice|talk|speak|tiffany/, 'Say "Tiffany, open Chrome" or "Tiffany, ask Claude to…". She controls your PC and talks to Claude for you.', 'does'],
+  [/voice|talk|speak|tiffany/, 'Say "Tiffany, open Chrome" or "Tiffany, ask Claude to…". She controls your PC and talks to Claude for you.', 'live'],
   [/code|source|github|open source|licen/, 'All of it is on GitHub under the MIT licence.', 'source'],
-  [/light|rgb|keyboard/, 'RGB mode turns the desktop and your PC\'s lights through the colours together.', 'does'],
+  [/light|rgb|keyboard/, 'RGB mode turns the desktop and your PC\'s lights through the colours together.', 'live'],
 ]
 let typing = 0
 $('#bar').onsubmit = e => {

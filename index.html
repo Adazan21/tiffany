@@ -24,7 +24,7 @@
 <nav id="spots" aria-label="Parts of the page">
   <button class="spot" data-id="film" data-col="0"><h2>The film</h2><b>Trailer</b><span class="pv"><video muted loop playsinline preload="none" poster="media/pv-film.jpg" data-v="pv-film"></video></span></button>
   <button class="spot" data-id="live" data-col="0"><h2>See it live</h2><b>Try it now</b><span class="pv"><img src="media/pv-live.jpg" alt=""></span></button>
-  <button class="spot" data-id="does" data-col="0"><h2>What it does</h2><b>7 parts</b><span class="pv"><img src="media/pv-does.jpg" alt=""></span></button>
+  <button class="spot" data-id="road" data-col="0"><h2>Road map</h2><b>What's next</b><span class="pv card"><i class="soon">Next</i><small>One-click setup, then more</small></span></button>
   <button class="spot right" data-id="games" data-col="2"><h2>Game mode</h2><b>Every account</b><span class="pv"><video muted loop playsinline preload="none" poster="media/pv-games.jpg" data-v="pv-games"></video></span></button>
   <button class="spot right" data-id="get" data-col="2"><h2>Get it</h2><b>Free</b><span class="pv card"><i class="soon">Coming soon</i><small>Free for Windows 10 &amp; 11</small></span></button>
   <button class="spot right" data-id="source" data-col="2"><h2>Open source</h2><b>MIT</b><span class="pv card"><i>MIT</i><small>every line, on GitHub</small></span></button>
@@ -60,19 +60,23 @@
     <div class="frame"><iframe title="The Workstation desktop with sample data" loading="lazy" data-src="desk/jarvis/index.html"></iframe></div>
     <p class="note">The chats and numbers are samples. On your PC it shows your own, and Claude answers in it. <a href="desk/jarvis/index.html" target="_blank" rel="noopener">Open it full screen</a></p>
   </section>
-  <section data-id="does" data-title="What it does">
-    <div class="show">
-      <ol class="feats">
-        <li data-clip="chat"><b>Claude Code, built in</b><span>Every session is a conversation here, and the core spells out what it's doing.</span><i></i></li>
-        <li data-clip="tokens"><b>Tokens, live</b><span>Today's count rolls up as Claude writes. Your limits sit right under it.</span><i></i></li>
-        <li data-clip="projects"><b>Your projects</b><span>Each one a block in a city. The busy ones glow.</span><i></i></li>
-        <li data-clip="pc"><b>Your whole PC</b><span>Heat, load and memory, and the scene feels it when your PC works hard.</span><i></i></li>
-        <li data-clip="brain"><b>The brain</b><span>Chats remember your projects and choices, and tidy their notes every night.</span><i></i></li>
-        <li data-clip="files"><b>Files and a viewer</b><span>Ask for a file or a video and it opens beside the chat.</span><i></i></li>
-        <li data-clip="voice"><b>Voice and lights</b><span>"Tiffany, set the mood." The desktop and your PC's lights change together.</span><i></i></li>
-      </ol>
-      <div class="stage"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video></div>
-    </div>
+  <section data-id="road" data-title="Road map">
+    <p class="lead">Where Tiffany is today, and where it goes next.</p>
+    <ol class="road">
+      <li class="now"><h3>Now <small>in the preview</small></h3><ul>
+        <li><b>A living desktop</b> with Claude built in: every conversation in one place, live tokens and limits, and a shared brain.</li>
+        <li><b>Game mode</b>: every launcher in one library of real game cases, and pick which account plays.</li>
+        <li><b>Studios</b>: Photo, Video, 3D and Games, with Tiffany working live inside each one.</li>
+        <li><b>Your whole PC</b>: a smart task manager, Spotify in a pill, Discord and your RGB lights.</li></ul></li>
+      <li class="next"><h3>Next <small>coming soon</small></h3><ul>
+        <li><b>One-click setup</b>: a cinematic first run where Tiffany talks you through it. No technical steps.</li>
+        <li><b>Plug and play</b>: a proper installer, a signed app and automatic updates.</li>
+        <li><b>The game mode film</b>: a closer look at playing on Tiffany.</li></ul></li>
+      <li class="later"><h3>Later <small>ideas we're exploring</small></h3><ul>
+        <li><b>Your own backgrounds</b>: bring any picture or live wallpaper into the scene.</li>
+        <li><b>Every monitor</b>: layouts that spread across all your screens.</li>
+        <li><b>More apps inside</b>: new studios and launchers, all with Tiffany built in.</li></ul></li>
+    </ol>
   </section>
   <section data-id="games" data-title="Game mode">
     <img class="wide" src="media/games.jpg" alt="Game mode: a wall of game covers, one library for every store">
