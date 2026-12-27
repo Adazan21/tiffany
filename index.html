@@ -7,7 +7,14 @@
 <meta name="description" content="Workstation turns Windows into one living space: Claude, your PC and your games in one 3D desktop, with Tiffany at the centre. Free and open source.">
 <meta property="og:title" content="Workstation: Tiffany, a living desktop for Windows">
 <meta property="og:description" content="Claude, your PC and your games in one living 3D desktop. Free and open source.">
-<meta property="og:image" content="media/poster.jpg">
+<meta property="og:image" content="https://adazan21.github.io/tiffany/media/poster.jpg">
+<meta property="og:url" content="https://adazan21.github.io/tiffany/">
+<meta property="og:type" content="website">
+<meta property="og:video" content="https://adazan21.github.io/tiffany/media/trailer-1080.mp4">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Workstation: Tiffany, a living desktop for Windows">
+<meta name="twitter:description" content="Claude, your PC and your games in one living 3D desktop.">
+<meta name="twitter:image" content="https://adazan21.github.io/tiffany/media/poster.jpg">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -27,7 +34,7 @@
   <p class="when" id="when"></p>
   <h1>Your desktop, alive.</h1>
   <p class="sub">Workstation turns Windows into one living space: Claude, your PC and your games, with Tiffany at the centre.</p>
-  <div class="go"><button class="btn main" data-open="film">Watch the film</button><button class="btn" data-open="live">Try it in your browser</button></div>
+  <div class="go"><button class="btn main" data-open="film">Watch the film</button><button class="btn" data-open="live">Try it in your browser</button><button class="btn" data-share="site">Share</button></div>
 </section>
 
 <aside id="panel" aria-live="polite" hidden>
@@ -45,7 +52,8 @@
 <div id="parts" hidden>
   <section data-id="film" data-title="The film">
     <div class="filmbox"><video id="film" controls playsinline preload="none" poster="media/poster.jpg"></video><button class="q" type="button" title="Picture quality">Auto</button></div>
-    <p class="note">Drawn with the desktop's own 3D engine. <a href="#live" data-open="live">See the real thing running</a>.</p>
+    <p class="sharerow"><button class="btn main" data-share="trailer">Share the trailer</button><a class="btn" data-repost href="media/trailer-1080.mp4" download="tiffany-trailer.mp4">Repost the trailer</a></p>
+    <p class="note">Drawn with the desktop's own 3D engine. <a href="#live" data-open="live">See the real thing running</a>. Reposting? The 1080p file downloads and a caption is copied for you.</p>
   </section>
   <section data-id="live" data-title="See it live">
     <p class="lead">This is the real desktop, running in your browser right now. Hover the names around the edge, open a part, type in the bar.</p>

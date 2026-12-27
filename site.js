@@ -155,3 +155,21 @@ $('#bar').onsubmit = e => {
   $('#ask').value = ''
 }
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#bar')) $('#answer').hidden = true })
+
+/* Sharing: on a phone, its own share sheet; elsewhere a small glass menu. Repost downloads the 1080p trailer and copies a caption with the link. */
+{ const SITE = 'https://adazan21.github.io/tiffany/', TRAILER = SITE + '#film', LINE = 'Your desktop, alive. Tiffany is a living 3D desktop for Windows with Claude built in.', enc = encodeURIComponent
+  const menu = document.createElement('div'); menu.id = 'sharemenu'; menu.hidden = true; menu.setAttribute('role', 'menu'); document.body.append(menu)
+  const note = t => { let n = document.getElementById('sharenote'); if (!n) { n = document.createElement('div'); n.id = 'sharenote'; document.body.append(n) } n.textContent = t; n.classList.add('on'); clearTimeout(note.t); note.t = setTimeout(() => n.classList.remove('on'), 2600) }
+  const copy = async t => { try { await navigator.clipboard.writeText(t); return true } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy') } catch {} a.remove(); return ok } }
+  function open(at, url, text) {
+    const places = [['Copy link', null], ['X', 'https://x.com/intent/post?text=' + enc(text) + '&url=' + enc(url)], ['Reddit', 'https://www.reddit.com/submit?url=' + enc(url) + '&title=' + enc(text)], ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)], ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(url)], ['WhatsApp', 'https://wa.me/?text=' + enc(text + ' ' + url)], ['Email', 'mailto:?subject=' + enc('Tiffany: your desktop, alive') + '&body=' + enc(text + '\n\n' + url)]]
+    menu.replaceChildren(...places.map(([name, href]) => { const b = document.createElement(href ? 'a' : 'button'); b.textContent = name; b.setAttribute('role', 'menuitem'); if (href) { b.href = href; b.target = '_blank'; b.rel = 'noopener' } else { b.type = 'button'; b.onclick = async () => { note(await copy(url) ? 'Link copied' : url); menu.hidden = true } } return b }))
+    const r = at.getBoundingClientRect(); menu.hidden = false; const w = menu.offsetWidth, hh = menu.offsetHeight
+    menu.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px'; menu.style.top = (r.top - hh - 10 > 12 ? r.top - hh - 10 : r.bottom + 10) + 'px'
+  }
+  async function share(kind, at) { const url = kind === 'trailer' ? TRAILER : SITE, text = kind === 'trailer' ? 'Watch the Tiffany trailer. ' + LINE : LINE
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: 'Tiffany', text, url }); return } catch (e) { if (e.name === 'AbortError') return } }
+    if (!menu.hidden && menu.dataset.kind === kind) { menu.hidden = true; return } menu.dataset.kind = kind; open(at, url, text) }
+  document.addEventListener('click', e => { const s = e.target.closest('[data-share]'); if (s) { e.preventDefault(); return share(s.dataset.share, s) } const r = e.target.closest('[data-repost]'); if (r) { copy(LINE + ' ' + SITE + ' #Tiffany').then(ok => note(ok ? 'Downloading the 1080p trailer. Caption copied: paste it with the video.' : 'Downloading the 1080p trailer.')) } if (!menu.hidden && !menu.contains(e.target)) menu.hidden = true })
+  addEventListener('keydown', e => { if (e.key === 'Escape') menu.hidden = true })
+}
