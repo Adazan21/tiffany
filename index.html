@@ -26,9 +26,9 @@
 <nav id="spots" aria-label="Parts of the page">
   <button class="spot" data-id="film" data-col="0"><h2>The film</h2><b>Trailer</b><span class="pv"><video muted loop playsinline preload="none" poster="media/pv-film.jpg" data-v="pv-film"></video></span></button>
   <button class="spot" data-id="live" data-col="0"><h2>See it live</h2><b>Try it now</b><span class="pv"><img src="media/pv-live.jpg" alt=""></span></button>
-  <button class="spot" data-id="road" data-col="0"><h2>Road map</h2><b>What's next</b><span class="pv card"><i class="soon">Next</i><small>One-click setup, then more</small></span></button>
+  <button class="spot" data-id="road" data-col="0"><h2>Road map</h2><b>What's next</b><span class="pv card"><i class="soon">Next</i><small>A signed app, then more</small></span></button>
   <button class="spot right" data-id="games" data-col="2"><h2>Game mode</h2><b>Every account</b><span class="pv"><video muted loop playsinline preload="none" poster="media/pv-games.jpg" data-v="pv-games"></video></span></button>
-  <button class="spot right" data-id="get" data-col="2"><h2>Get it</h2><b>Free</b><span class="pv card"><i class="soon">Coming soon</i><small>Free for Windows 10 &amp; 11</small></span></button>
+  <button class="spot right" data-id="get" data-col="2"><h2>Get it</h2><b>Free</b><span class="pv card"><i>Download</i><small>Free for Windows 10 &amp; 11 · version 0.3.0</small></span></button>
   <button class="spot right" data-id="source" data-col="2"><h2>Open source</h2><b>MIT</b><span class="pv card"><i>MIT</i><small>every line, on GitHub</small></span></button>
 </nav>
 
@@ -36,7 +36,7 @@
   <p class="when" id="when"></p>
   <h1>Your desktop, alive.</h1>
   <p class="sub">Workstation turns Windows into one living space: Claude, your PC and your games, with Tiffany at the centre.</p>
-  <div class="go"><button class="btn main" data-open="film">Watch the film</button><button class="btn" data-open="live">Try it in your browser</button><button class="btn" data-share="site">Share</button></div>
+  <div class="go"><button class="btn main" data-open="get">Download for Windows</button><button class="btn" data-open="film">Watch the film</button><button class="btn" data-open="live">Try it in your browser</button><button class="btn" data-share="site">Share</button></div>
 </section>
 
 <aside id="panel" aria-live="polite" hidden>
@@ -68,11 +68,11 @@
       <li class="now"><h3>Now <small>in the preview</small></h3><ul>
         <li><b>A living desktop</b> with Claude built in: every conversation in one place, live tokens and limits, and a shared brain.</li>
         <li><b>Game mode</b>: every launcher in one library of real game cases, and pick which account plays.</li>
-        <li><b>Studios</b>: Photo, Video, 3D and Games, with Tiffany working live inside each one.</li>
+        <li><b>One-click setup</b>: one download, then a first run where Tiffany builds your desktop in front of you.</li>
+        <li><b>Studios</b>: Photo, Video, Motion, Web, 3D and Games. Tiffany works live inside each one, and her hand shows you where.</li>
         <li><b>Your whole PC</b>: a smart task manager, Spotify in a pill, Discord and your RGB lights.</li></ul></li>
       <li class="next"><h3>Next <small>coming soon</small></h3><ul>
-        <li><b>One-click setup</b>: a cinematic first run where Tiffany talks you through it. No technical steps.</li>
-        <li><b>Plug and play</b>: a proper installer, a signed app and automatic updates.</li>
+        <li><b>A signed app</b>: so Windows trusts the installer without the extra click.</li>
         <li><b>The game mode film</b>: a closer look at playing on Tiffany.</li></ul></li>
       <li class="later"><h3>Later <small>ideas we're exploring</small></h3><ul>
         <li><b>Your own backgrounds</b>: bring any picture or live wallpaper into the scene.</li>
@@ -96,10 +96,13 @@
     </div>
   </section>
   <section data-id="get" data-title="Get it">
-    <p class="lead">Tiffany is almost ready. The first public release is coming soon, free.</p>
+    <p class="lead">Free for Windows. One file: run it, and Tiffany sets up the rest with you.</p>
+    <p><a class="btn main" href="https://github.com/Adazan21/workstation/releases/latest/download/WorkstationSetup.exe" download>Download WorkstationSetup.exe</a></p>
+    <p class="note">About 110 MB. Version 0.3.0, an early release. <a href="https://github.com/Adazan21/workstation/releases/latest" rel="noopener">What's new</a></p>
     <h3>You need</h3>
-    <ul class="list"><li>Windows 10 or 11</li><li>Node.js 20 or newer</li><li>Claude Code, signed in to your Claude account</li><li>Microsoft Edge WebView2 (already part of Windows 11)</li></ul>
-    <p><span class="btn main soon" aria-disabled="true">Coming soon</span></p>
+    <ul class="list"><li>Windows 10 or 11</li><li>An internet connection while it installs: it gets Node.js, Claude Code and WebView2 if your PC needs them</li><li>A Claude account for the best experience (other AI models are partly supported)</li></ul>
+    <h3>When you run it</h3>
+    <ul class="list"><li>Windows may say "Windows protected your PC", because the installer isn't signed yet. Choose More info, then Run anyway.</li><li>Pick the extras you want (Blender, Godot, video export, RGB lights). They download only if you tick them.</li><li>Workstation opens straight into its setup, where Tiffany builds your desktop in front of you.</li></ul>
     <p class="note">Workstation is free. Claude itself uses your own Claude plan.</p>
   </section>
   <section data-id="source" data-title="Open source">

@@ -14,7 +14,7 @@
     el('h1', {}, 'Your desktop, alive.'),
     el('p', { class: 'plead' }, 'A living 3D desktop for Windows with Claude built in: your PC, your chats and your games in one place.'),
     el('div', { class: 'pfilm' }, video, play),
-    el('div', { class: 'prow' }, el('button', { class: 'btn main', type: 'button', 'data-share': 'trailer' }, 'Share the trailer'), el('span', { class: 'btn soon' }, 'Coming soon')),
+    el('div', { class: 'prow' }, el('button', { class: 'btn main', type: 'button', 'data-share': 'trailer' }, 'Share the trailer'), el('a', { class: 'btn', href: 'https://github.com/Adazan21/workstation/releases/latest/download/WorkstationSetup.exe', download: '' }, 'Download for Windows')),
     el('p', { class: 'pnote' }, 'Best on a Windows PC: open this page on your computer to try the live demo.'),
     stages.length ? el('section', { class: 'proad' }, el('h2', {}, 'Road map'), ...stages, document.querySelector('section[data-id=road] form.suggest')?.cloneNode(true)) : null, /* the suggestion box too: site.js sends it */
     el('footer', {}, el('a', { href: 'https://github.com/Adazan21/workstation', rel: 'noopener' }, 'Open source · MIT')))
