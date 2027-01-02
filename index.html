@@ -3,40 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Workstation: Tiffany, a living desktop for Windows</title>
-<meta name="description" content="Workstation turns Windows into one living space: Claude, your PC and your games in one 3D desktop, with Tiffany at the centre. Free and open source.">
-<meta property="og:title" content="Workstation: Tiffany, a living desktop for Windows">
-<meta property="og:description" content="Claude, your PC and your games in one living 3D desktop. Free and open source.">
+<title>Win.lumen: your desktop, alive. A living 3D desktop for Windows</title>
+<meta name="description" content="Win.lumen turns Windows into one living 3D desktop: a 3D bar with your apps, an island at the top of the screen, clear glass panels and Tiffany, the AI at its centre. Free and open source.">
+<meta property="og:title" content="Win.lumen: your desktop, alive">
+<meta property="og:description" content="A living 3D desktop for Windows: the 3D bar, the island, clear glass and Tiffany, the AI at its centre. Free and open source.">
 <meta property="og:image" content="https://adazan21.github.io/tiffany/media/poster.jpg">
 <meta property="og:url" content="https://adazan21.github.io/tiffany/">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Win.lumen">
 <meta property="og:video" content="https://adazan21.github.io/tiffany/media/trailer-1080.mp4">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Workstation: Tiffany, a living desktop for Windows">
-<meta name="twitter:description" content="Claude, your PC and your games in one living 3D desktop.">
+<meta name="twitter:title" content="Win.lumen: your desktop, alive">
+<meta name="twitter:description" content="A living 3D desktop for Windows: the 3D bar, the island, clear glass and Tiffany. Free and open source.">
 <meta name="twitter:image" content="https://adazan21.github.io/tiffany/media/poster.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='6' fill='none' stroke='%236aa0ff' stroke-width='3.4'/%3E%3C/svg%3E">
 <script>if (matchMedia('(max-width: 820px)').matches && !/[?&]desktop/.test(location.search)) document.documentElement.classList.add('phone')</script>
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="phone.css">
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
-<p id="countlabel">Tokens written today <span>· sample</span></p>
+<a class="mark" href="./" aria-label="Win.lumen, home"><i></i>Win.lumen</a>
+<p id="countlabel">Tokens today <span>· sample</span></p>
 
 <nav id="spots" aria-label="Parts of the page">
-  <button class="spot" data-id="film" data-col="0"><h2>The film</h2><b>Trailer</b><span class="pv"><video muted loop playsinline preload="none" poster="media/pv-film.jpg" data-v="pv-film"></video></span></button>
-  <button class="spot" data-id="live" data-col="0"><h2>See it live</h2><b>Try it now</b><span class="pv"><img src="media/pv-live.jpg" alt=""></span></button>
-  <button class="spot" data-id="road" data-col="0"><h2>Road map</h2><b>What's next</b><span class="pv card"><i class="soon">Next</i><small>A signed app, then more</small></span></button>
-  <button class="spot right" data-id="games" data-col="2"><h2>Game mode</h2><b>Every account</b><span class="pv"><video muted loop playsinline preload="none" poster="media/pv-games.jpg" data-v="pv-games"></video></span></button>
-  <button class="spot right" data-id="get" data-col="2"><h2>Get it</h2><b>Free</b><span class="pv card"><i>Download</i><small>Free for Windows 10 &amp; 11 · version 0.3.1</small></span></button>
-  <button class="spot right" data-id="source" data-col="2"><h2>Open source</h2><b>MIT</b><span class="pv card"><i>MIT</i><small>every line, on GitHub</small></span></button>
+  <button class="spot" data-id="island" data-col="0" data-row="0"><h2>The island</h2><b>The notch, alive</b><span class="pv"><img src="media/pv-island.jpg" alt=""></span></button>
+  <button class="spot" data-id="live" data-col="0" data-row="1"><h2>See it live</h2><b>Try it now</b><span class="pv"><img src="media/pv-desk.jpg" alt=""></span></button>
+  <button class="spot" data-id="film" data-col="0" data-row="2"><h2>The film</h2><b>Trailer</b><span class="pv"><img src="media/poster.jpg" alt=""></span></button>
+  <button class="spot" data-id="road" data-col="0" data-row="3"><h2>Road map</h2><b>What's next</b><span class="pv card"><i class="soon">Next</i><small>The whole-desktop edition</small></span></button>
+  <button class="spot right" data-id="inside" data-col="2" data-row="0"><h2>What's inside</h2><b>Every part</b><span class="pv card"><i>3D</i><small>bar, glass, Files, Tiffany</small></span></button>
+  <button class="spot right" data-id="games" data-col="2" data-row="1"><h2>Game mode</h2><b>Every account</b><span class="pv"><img src="media/games.jpg" alt=""></span></button>
+  <button class="spot right" data-id="get" data-col="2" data-row="2"><h2>Get it</h2><b>Free</b><span class="pv card"><i>Download</i><small>Windows 10 &amp; 11 · version 0.3.3</small></span></button>
+  <button class="spot right" data-id="source" data-col="2" data-row="3"><h2>Open source</h2><b>MIT</b><span class="pv card"><i>MIT</i><small>every line, on GitHub</small></span></button>
 </nav>
 
 <section id="hero">
   <p class="when" id="when"></p>
   <h1>Your desktop, alive.</h1>
-  <p class="sub">Workstation turns Windows into one living space: Claude, your PC and your games, with Tiffany at the centre.</p>
-  <div class="go"><button class="btn main" data-open="get">Download for Windows</button><button class="btn" data-open="film">Watch the film</button><button class="btn" data-open="live">Try it in your browser</button><button class="btn" data-share="site">Share</button></div>
+  <p class="sub">Win.lumen turns Windows into one living 3D desktop: a bar with your apps, an island at the top of the screen, clear glass everywhere, and Tiffany, the AI at its centre.</p>
+  <div class="go"><button class="btn main" data-open="get">Download for Windows</button><button class="btn" data-open="island">See the island</button><button class="btn" data-open="live">Try it in your browser</button><button class="btn" data-share="site">Share</button></div>
 </section>
 
 <aside id="panel" aria-live="polite" hidden>
@@ -46,34 +52,65 @@
 <button id="edge" type="button" aria-label="Back to the overview">‹</button>
 
 <form id="bar" autocomplete="off">
-  <input id="ask" aria-label="Ask Tiffany about Workstation" placeholder="Ask Tiffany about Workstation">
+  <input id="ask" aria-label="Ask Tiffany about Win.lumen" placeholder="Ask Tiffany about Win.lumen">
   <button class="btn main" type="submit">Ask</button>
   <div id="answer" role="status" hidden></div>
 </form>
 
 <div id="parts" hidden>
-  <section data-id="film" data-title="The film">
-    <div class="filmbox"><video id="film" controls playsinline preload="none" poster="media/poster.jpg"></video><button class="q" type="button" title="Picture quality">Auto</button></div>
-    <p class="sharerow"><button class="btn main" data-share="trailer">Share the trailer</button><a class="btn" data-repost href="media/trailer-1080.mp4" download="tiffany-trailer.mp4">Repost the trailer</a></p>
-    <p class="note">Drawn with the desktop's own 3D engine. <a href="#live" data-open="live">See the real thing running</a>. Reposting? The 1080p file downloads and a caption is copied for you.</p>
+  <section data-id="island" data-title="The island">
+    <p class="lead">The notch at the top of your screen. It stretches into whatever needs you, then settles back, and opens into a panel when your pointer comes to it.</p>
+    <div class="islandbox"><iframe title="The island, running live with sample data" loading="lazy" data-src="desk/jarvis/index.html?island" data-w="760" data-h="250"></iframe><p class="hint">Live: point at the notch to open it. A new song, a message and the volume come by on their own.</p></div>
+    <div class="cards">
+      <article><h3>Spotify and Discord, docked</h3><p>The song, its cover and controls, and Discord, live inside the notch. Nothing hangs below it.</p></article>
+      <article><h3>Every notification</h3><p>Messages from Discord, WhatsApp, Telegram, Slack, Teams and the rest drop from the notch with a picture and the words. Urgent ones keep their buttons. Quiet over games.</p></article>
+      <article><h3>Tabs when it opens</h3><p>Music, a volume for every app, Quick settings, today's tasks, the last 24 things you copied, a shelf for files and your pinned apps. The clock opens the calendar.</p></article>
+      <article><h3>Drag it off</h3><p>Pull Spotify or Discord out of the notch: it stretches, tears away with weight and lands where you drop it as a floating pill. Drag it back to dock it.</p></article>
+    </div>
+    <p class="note">The island comes with the next update. It already runs here and in <a href="#live" data-open="live">the live desktop</a>.</p>
   </section>
   <section data-id="live" data-title="See it live">
-    <p class="lead">This is the real desktop, running in your browser right now. Hover the names around the edge, open a part, type in the bar.</p>
-    <div class="frame"><iframe title="The Workstation desktop with sample data" loading="lazy" data-src="desk/jarvis/index.html"></iframe></div>
-    <p class="note">The chats and numbers are samples. On your PC it shows your own, and Claude answers in it. <a href="desk/jarvis/index.html" target="_blank" rel="noopener">Open it full screen</a></p>
+    <p class="lead">This is the real desktop, running in your browser right now: the 3D bar with apps beside its keys, the island at the top, the glass panels. Hover the names round the edge, open a part, point at the notch.</p>
+    <div class="frame"><iframe title="The Win.lumen desktop with sample data" loading="lazy" data-src="desk/jarvis/index.html"></iframe></div>
+    <p class="note">The chats, apps and numbers are samples, and nothing leaves the page. On your PC it shows your own, and Claude answers in it. <a href="desk/jarvis/index.html" target="_blank" rel="noopener">Open it full screen</a></p>
+  </section>
+  <section data-id="film" data-title="The film">
+    <div class="filmbox"><video id="film" controls playsinline preload="none" poster="media/poster.jpg"></video><button class="q" type="button" title="Picture quality">Auto</button></div>
+    <p class="sharerow"><button class="btn main" data-share="trailer">Share the trailer</button><a class="btn" data-repost href="media/trailer-1080.mp4" download="win-lumen-trailer.mp4">Repost the trailer</a></p>
+    <p class="note">Drawn with the desktop's own 3D engine. <a href="#live" data-open="live">See the real thing running</a>. Reposting? The 1080p file downloads and a caption is copied for you.</p>
+  </section>
+  <section data-id="inside" data-title="What's inside">
+    <p class="lead">One desktop with every part made for it, each one made to beat the Windows part it replaces.</p>
+    <div class="cards">
+      <article><h3>The 3D bar</h3><p>Your taskbar, in 3D. Open apps sit beside its keys and act like them: rest on one for its previews, and several windows of one app share a key with a count.</p></article>
+      <article><h3>The island</h3><p>The notch at the top: the song, Discord, every notification, Quick settings and the calendar. <a href="#island" data-open="island">See it</a></p></article>
+      <article><h3>Clear glass</h3><p>Every panel is clear glass with its own motif inside: aurora in the launcher, ripples in Quick settings, a constellation in the calendar, crystal facets in Settings, marble in Files.</p></article>
+      <article><h3>Files, with its own index</h3><p>Every file name on every drive in its own index. A search answers in <b>4 ms</b>, where Windows Search takes 119 ms.</p></article>
+      <article><h3>Physics motion</h3><p>Everything moves with weight and a spring: keys lift, panels land with a small squash, cards are thrown. Less motion keeps it calm, and nothing moves when idle.</p></article>
+      <article><h3>Tiffany, and your usage</h3><p>Tiffany is the AI at the centre: talk or type. Claude or Codex does the work, and your usage limits and token counts show live.</p></article>
+      <article><h3>Studio</h3><p>Photo, Video, Motion, Web, 3D and Games. Tiffany works live inside each one, and her hand shows you where.</p></article>
+      <article><h3>Game mode</h3><p>Every launcher in one library, every Steam account signed in at once. <a href="#games" data-open="games">More</a></p></article>
+    </div>
+    <h3>Two editions</h3>
+    <div class="cards two eds">
+      <article><h3>Alongside <small class="now">Available now</small></h3><p>Runs with Windows Explorer, on top of the normal desktop. The safe default, and the one you download today.</p></article>
+      <article><h3>Whole desktop <small class="soon">Coming</small></h3><p>Replaces Explorer entirely: from sign-in Win.lumen is the whole shell, with its own taskbar, Files, Quick settings and notifications. Not released yet.</p></article>
+    </div>
+    <p class="note">The island, the clear glass, Files' own index and the bar as your taskbar come with the next update; the live desktop already runs them. Version 0.3.3 has the living desktop, Tiffany, Studio and Game mode.</p>
   </section>
   <section data-id="road" data-title="Road map">
-    <p class="lead">Where Tiffany is today, and where it goes next.</p>
+    <p class="lead">Where Win.lumen is today, and where it goes next.</p>
     <ol class="road">
-      <li class="now"><h3>Now <small>in the preview</small></h3><ul>
-        <li><b>A living desktop</b> with Claude built in: every conversation in one place, live tokens and limits, and a shared brain.</li>
+      <li class="now"><h3>Now <small>in version 0.3.3</small></h3><ul>
+        <li><b>A living desktop</b> with Claude built in: every conversation in one place, live tokens and usage limits.</li>
         <li><b>Game mode</b>: every launcher in one library of real game cases, and pick which account plays.</li>
         <li><b>One-click setup</b>: one download, then a first run where Tiffany builds your desktop in front of you.</li>
-        <li><b>Studios</b>: Photo, Video, Motion, Web, 3D and Games. Tiffany works live inside each one, and her hand shows you where.</li>
-        <li><b>Your whole PC</b>: a smart task manager, Spotify in a pill, Discord and your RGB lights.</li></ul></li>
-      <li class="next"><h3>Next <small>coming soon</small></h3><ul>
-        <li><b>A signed app</b>: so Windows trusts the installer without the extra click.</li>
-        <li><b>The game mode film</b>: a closer look at playing on Tiffany.</li></ul></li>
+        <li><b>Studios</b>: Photo, Video, Motion, Web, 3D and Games. Tiffany works live inside each one, and her hand shows you where.</li></ul></li>
+      <li class="next"><h3>Next <small>coming</small></h3><ul>
+        <li><b>The whole-desktop edition</b>: Win.lumen instead of Explorer, with the 3D bar as your taskbar and its own Files, Quick settings and notifications.</li>
+        <li><b>The island</b>: the notch at the top, with Spotify, Discord and every notification in it.</li>
+        <li><b>Clear glass everywhere</b>: each panel with its own motif, and physics motion on every part.</li>
+        <li><b>A signed app</b>: so Windows trusts the installer without the extra click.</li></ul></li>
       <li class="later"><h3>Later <small>ideas we're exploring</small></h3><ul>
         <li><b>Your own backgrounds</b>: bring any picture or live wallpaper into the scene.</li>
         <li><b>Every monitor</b>: layouts that spread across all your screens.</li>
@@ -81,7 +118,7 @@
     </ol>
     <form class="suggest" autocomplete="off">
       <h3>Suggest a feature or request</h3>
-      <textarea rows="3" maxlength="2000" aria-label="Your suggestion or request" placeholder="What should Tiffany do next?"></textarea>
+      <textarea rows="3" maxlength="2000" aria-label="Your suggestion or request" placeholder="What should Win.lumen do next?"></textarea>
       <div class="row"><button class="btn main" type="submit">Send on GitHub</button><span class="said" role="status" hidden></span></div>
       <p class="fine">Opens GitHub in a new tab, where a free account posts it publicly. Nothing is sent or kept by this page.</p>
     </form>
@@ -92,23 +129,27 @@
       <article><h3>Every Steam account at once</h3><p>All your accounts stay signed in. Pick who's playing, like on a console; if two accounts own a game, it asks which.</p></article>
       <article><h3>One library</h3><p>Steam, Epic, Xbox and your other game folders, together. A controller works everywhere.</p></article>
       <article><h3>Your shows too</h3><p>Netflix, YouTube, Twitch and Spotify sit right there, inside the same space.</p></article>
-      <article><h3>Never leave the desktop</h3><p>Discord and streaming open inside it, not in their own apps.</p></article>
+      <article><h3>Discord, one press away</h3><p>The Discord button brings your own Discord app forward, or starts it.</p></article>
     </div>
   </section>
   <section data-id="get" data-title="Get it">
     <p class="lead">Free for Windows. One file: run it, and Tiffany sets up the rest with you.</p>
-    <p><a class="btn main" href="https://github.com/Adazan21/workstation/releases/latest/download/WorkstationSetup.exe" download>Download WorkstationSetup.exe</a></p>
-    <p class="note">About 110 MB. Version 0.3.1, an early release. <a href="https://github.com/Adazan21/workstation/releases/latest" rel="noopener">What's new</a></p>
+    <p><a class="btn main big" href="https://github.com/Adazan21/win.lumen/releases/latest/download/WorkstationSetup.exe" download>Download Win.lumen for Windows</a></p>
+    <p class="note">Version 0.3.3, an early release. <a href="https://github.com/Adazan21/win.lumen/releases/latest" rel="noopener">What's new</a></p>
+    <div class="cards two eds">
+      <article><h3>Alongside <small class="now">This download</small></h3><p>Runs with Windows Explorer, on top of the normal desktop.</p></article>
+      <article><h3>Whole desktop <small class="soon">Coming</small></h3><p>Replaces Explorer entirely. Not released yet.</p></article>
+    </div>
     <h3>You need</h3>
     <ul class="list"><li>Windows 10 or 11</li><li>Any NVIDIA, AMD or Intel graphics: it finds yours by itself</li><li>An internet connection while it installs: it gets Node.js, Claude Code and WebView2 if your PC needs them</li><li>A Claude account for the best experience (other AI models are partly supported)</li></ul>
     <h3>When you run it</h3>
-    <ul class="list"><li>Windows may say "Windows protected your PC", because the installer isn't signed yet. Choose More info, then Run anyway.</li><li>Pick the extras you want (Blender, Godot, video export, RGB lights). They download only if you tick them.</li><li>Workstation opens straight into its setup, where Tiffany builds your desktop in front of you.</li></ul>
-    <p class="note">Workstation is free. Claude itself uses your own Claude plan.</p>
+    <ul class="list"><li>Windows may say "Windows protected your PC", because the installer isn't signed yet. Choose More info, then Run anyway.</li><li>Pick the extras you want (Blender, Godot, video export, RGB lights). They download only if you tick them.</li><li>It opens straight into its setup, where Tiffany builds your desktop in front of you.</li></ul>
+    <p class="note">Win.lumen is free. Claude itself uses your own Claude plan.</p>
   </section>
   <section data-id="source" data-title="Open source">
     <p class="lead">MIT licence. Read every line, change anything, make it yours.</p>
     <ul class="list"><li>Your files, settings, brain notes and voice stay on your PC.</li><li>Chats go to Anthropic under your own Claude account, as they do in the Claude app.</li><li>Passwords and card numbers are never typed or stored by Claude.</li></ul>
-    <p><a class="btn main" href="https://github.com/Adazan21/workstation" rel="noopener">See the code on GitHub</a></p>
+    <p><a class="btn main" href="https://github.com/Adazan21/win.lumen" rel="noopener">See the code on GitHub</a></p>
   </section>
 </div>
 <script src="phone.js"></script>

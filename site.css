@@ -1,12 +1,22 @@
-/* Workstation's web page, dressed as the desktop: names around the edge, the core in the middle, glass that opens over the scene. */
-:root { --text: #eef1f7; --soft: #b9c2d4; --dim: #7d879b; --line: rgba(255,255,255,.1); --glass: rgba(0,0,0,.86); --accent: #6aa0ff; --tint: 106,160,255; color-scheme: dark }
+/* Win.lumen's web page, dressed as the desktop: names around the edge, the core in the middle, clear glass that opens over the scene.
+   One look for every part (and phone.css): OLED black, the app's clear glass (a slight dark tint, panes twice it, pills more again, every edge
+   drawn twice: a light line inside, a dark hairline outside), words with a tight dark contour, one type scale, springs for motion. */
+:root { --text: #f4f5f8; --soft: rgba(235,238,245,.74); --dim: rgba(235,238,245,.5); --line: rgba(255,255,255,.12); --accent: #6aa0ff; --tint: 106,160,255; color-scheme: dark;
+  --gx-win: rgba(12,16,26,.46); --gx-pane: rgba(12,16,26,.48); --gx-pill: rgba(12,16,26,.68); --gx-in: rgba(255,255,255,.14); --gx-in2: rgba(255,255,255,.28); --gx-out: rgba(0,0,0,.4);
+  --rim: inset 0 0 0 1px var(--gx-in), inset 0 1px 0 var(--gx-in2), 0 0 0 1px var(--gx-out); --halo: 0 0 .6px rgba(0,0,0,.95), 0 0 1.6px rgba(0,0,0,.9), 0 1px 2.5px rgba(0,0,0,.75), 0 0 7px rgba(0,0,0,.42);
+  --f-display: Bahnschrift, 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif; --f-text: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --t-hero: clamp(40px, 5.4vw, 84px); --t-h2: 22px; --t-h3: 17px; --t-lead: 18px; --t-body: 16px; --t-small: 14px; --t-micro: 11px;
+  --ease: cubic-bezier(.2,.85,.2,1); --spring: linear(0, .094, .29, .5, .675, .801, .883, .932, .962, .98, .99, .996, 1.001, 1.003, 1.003, 1.002, 1.001, 1);
+  --squash: linear(0, .25, .62, .92, 1.06, 1.08, 1.04, 1, .985, .99, 1) }
 * { box-sizing: border-box }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--text); font: 16px/1.5 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif }
 a { color: rgb(var(--tint)) }
 #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block }
-.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; text-decoration: none; transition: background .2s, transform .2s }
-.btn:hover { background: rgba(255,255,255,.12) }
-.btn.main { background: rgb(var(--tint)); border-color: transparent; color: #060a12 }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 12px; border: 0; background: var(--gx-pill); box-shadow: var(--rim); color: var(--text); font-family: var(--f-text); font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer; text-decoration: none; text-shadow: var(--halo); transition: background .2s, transform .55s var(--spring), box-shadow .3s }
+.btn:hover { background: rgba(40,48,66,.72); transform: translateY(-2px) }
+.btn:active { transform: scale(.96); transition-duration: .08s }
+.btn.main { background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 55%), rgb(var(--tint)); color: #050a14; text-shadow: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(0,0,0,.35), 0 8px 26px rgba(var(--tint), .32) }
+.btn.big { padding: 15px 24px; font-size: 17px; border-radius: 14px }
 .btn.main:hover { filter: brightness(1.08) }
 .btn:focus-visible, .spot:focus-visible, #ask:focus-visible { outline: 2px solid rgb(var(--tint)); outline-offset: 3px }
 
@@ -19,7 +29,7 @@ a { color: rgb(var(--tint)) }
 .spot b { display: block; font: 600 30px/1.1 Bahnschrift, 'Segoe UI Variable Display', sans-serif; font-stretch: 87% }
 .spot.right { text-align: right }
 .spot[data-col="0"] { left: 44px } .spot[data-col="2"] { right: 44px }
-.spot:nth-child(1), .spot:nth-child(4) { top: 7vh } .spot:nth-child(2), .spot:nth-child(5) { top: 33vh } .spot:nth-child(3), .spot:nth-child(6) { top: 59vh }
+.spot[data-row="0"] { top: 8vh } .spot[data-row="1"] { top: 24vh } .spot[data-row="2"] { top: 40vh } .spot[data-row="3"] { top: 56vh }
 .spot:hover, .spot.on { opacity: 1; transform: translateX(6px) } .spot.right:hover, .spot.right.on { transform: translateX(-6px) }
 body.hovering .spot:not(.on) { opacity: .4 }
 body.open .spot { opacity: 0; pointer-events: none }
@@ -33,7 +43,7 @@ body.open .spot { opacity: 0; pointer-events: none }
 body.open #hero { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(20px) }
 
 /* the glass that opens over the scene */
-#panel { position: fixed; top: 30px; right: 30px; bottom: 110px; left: 36vw; display: flex; flex-direction: column; border-radius: 24px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); opacity: 0; transform: translateX(40px); transition: opacity .45s, transform .7s cubic-bezier(.2,.85,.2,1) }
+#panel { position: fixed; top: 30px; right: 30px; bottom: 110px; left: 36vw; display: flex; flex-direction: column; border-radius: 24px; background: var(--gx-win); box-shadow: var(--rim), 0 30px 90px rgba(0,0,0,.55); text-shadow: var(--halo); isolation: isolate; overflow: hidden; opacity: 0; transform: translateX(40px) scale(.985); transform-origin: 100% 50%; transition: opacity .35s, transform .8s var(--spring) }
 #panel[hidden] { display: flex; visibility: hidden }
 body.open #panel { opacity: 1; transform: none; visibility: visible }
 #panel header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid var(--line) }
@@ -42,11 +52,12 @@ body.open #panel { opacity: 1; transform: none; visibility: visible }
 #pbody .lead { margin-top: 0; font-size: 18px; color: var(--text) }
 #pbody .note { color: var(--soft); font-size: 14px }
 #pbody h3 { margin: 18px 0 8px; font-size: 17px }
-#pbody video, #pbody .wide { width: 100%; border-radius: 16px; background: #000; display: block; aspect-ratio: 16 / 9; object-fit: cover }
-#pbody .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #000 }
+#pbody video, #pbody .wide { width: 100%; border-radius: 16px; background: #000; display: block; aspect-ratio: 16 / 9; object-fit: cover; box-shadow: var(--rim) }
+#pbody .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; box-shadow: var(--rim); background: #000 }
 #pbody .frame iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0 }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px } .cards.two { margin-top: 14px }
-.cards article { padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.045); border: 1px solid var(--line) }
+.cards article { padding: 16px 18px; border-radius: 16px; background: var(--gx-pane); box-shadow: var(--rim); transition: transform .6s var(--spring), background .25s }
+.cards article:hover { transform: translateY(-3px); background: rgba(16,22,36,.56) }
 .cards h3 { margin: 0 0 6px !important; font-size: 16px !important } .cards p { margin: 0; color: var(--soft); font-size: 14.5px }
 .list { padding-left: 20px; color: var(--soft) } .list li { margin: 4px 0 }
 code { padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.08); font-size: 14px }
@@ -56,11 +67,11 @@ code { padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.08); 
 body.open #edge { opacity: .55; pointer-events: auto } #edge:hover { opacity: 1; background: rgba(var(--tint), .35) }
 
 /* the bar */
-#bar { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(980px, calc(100vw - 60px)); display: flex; gap: 8px; align-items: center; padding: 8px 9px 8px 18px; border-radius: 18px; background: rgba(0,0,0,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(var(--tint), .35); box-shadow: 0 14px 44px rgba(0,0,0,.5), 0 0 40px rgba(var(--tint), .12); transition: left .7s cubic-bezier(.2,.85,.2,1), width .7s cubic-bezier(.2,.85,.2,1), border-color .5s }
+#bar { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(980px, calc(100vw - 60px)); display: flex; gap: 8px; align-items: center; padding: 8px 9px 8px 18px; border-radius: 18px; background: var(--gx-pill); box-shadow: var(--rim), 0 14px 44px rgba(0,0,0,.5), 0 0 40px rgba(var(--tint), .14); transition: left .8s var(--spring), width .8s var(--spring) }
 body.open #bar { left: calc(36vw + (100vw - 36vw - 30px) / 2); width: calc(100vw - 36vw - 30px) }
 #ask { flex: 1; min-width: 0; height: 42px; background: none; border: 0; outline: 0; color: var(--text); font-family: inherit; font-size: 18px; font-weight: 500 }
 #ask::placeholder { color: var(--dim) }
-#answer { position: absolute; left: 0; right: 0; bottom: calc(100% + 12px); padding: 16px 20px; border-radius: 16px; background: rgba(0,0,0,.95); border: 1px solid var(--line); color: var(--text); font-size: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5) }
+#answer { position: absolute; left: 0; right: 0; bottom: calc(100% + 12px); padding: 16px 20px; border-radius: 16px; background: rgba(6,8,14,.86); box-shadow: var(--rim), 0 20px 60px rgba(0,0,0,.5); color: var(--text); font-size: 16px; text-shadow: var(--halo); animation: land .5s var(--squash) }
 #answer b { color: rgb(var(--tint)); margin-right: 6px }
 
 @media (max-width: 860px) {
@@ -206,3 +217,45 @@ form.suggest.need textarea { animation: nudge .35s }
 @keyframes nudge { 25% { transform: translateX(-5px) } 75% { transform: translateX(5px) } }
 #road3d form.in3d { margin: 0; width: clamp(290px, 17vw, 340px); background: rgba(0,0,0,.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 0 46px rgba(91,155,255,.16), 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); opacity: 0; translate: -18px 0; transition: opacity .2s, translate .3s }
 #road3d form.in3d.on { opacity: 1; translate: 0 0; pointer-events: auto; transition: opacity .5s, translate .7s cubic-bezier(.2,.85,.2,1) }
+
+/* ---- one look: the parts added with the island ---- */
+/* the wordmark is a notch hanging from the top edge, like the island; it stretches under the pointer and opens the island part */
+.mark { position: fixed; z-index: 3; top: 0; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 9px; padding: 9px 20px 10px; border-radius: 0 0 18px 18px; background: #000; box-shadow: inset 0 -1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(255,255,255,.05), 0 8px 30px rgba(0,0,0,.6); color: var(--text); text-decoration: none; font: 600 15px/1 var(--f-display); letter-spacing: .02em; transition: padding .6s var(--spring), box-shadow .4s }
+.mark i { width: 16px; height: 10px; border-radius: 50%; border: 2.4px solid rgb(var(--tint)); box-shadow: 0 0 10px rgba(var(--tint), .7); transition: border-color .6s }
+.mark:hover { padding: 12px 30px 13px; box-shadow: inset 0 -1px 0 rgba(255,255,255,.14), 0 0 0 1px rgba(255,255,255,.07), 0 10px 40px rgba(var(--tint), .25) }
+body.open .mark { opacity: 0; pointer-events: none }
+.mark { transition: padding .6s var(--spring), box-shadow .4s, opacity .3s }
+
+/* every panel's own motif, inside the glass and under its words (as the app's glassart): one per part */
+#panel::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55; border-radius: inherit; transition: opacity .6s }
+#panel::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; padding: 1px; background: linear-gradient(162deg, rgba(255,255,255,.5), rgba(255,255,255,.1) 22%, rgba(255,255,255,.03) 55%, rgba(var(--tint), .5)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) } /* the rim of light, brightest at the top-left, the accent at the foot */
+#panel[data-id=island]::before { background: radial-gradient(60% 40% at 50% 0%, rgba(255,150,70,.22), transparent 70%), repeating-radial-gradient(circle at 50% -10%, transparent 0 38px, rgba(255,255,255,.035) 39px 40px) } /* ripples from the notch */
+#panel[data-id=live]::before { background: radial-gradient(50% 60% at 15% 10%, rgba(60,220,150,.2), transparent 70%), radial-gradient(45% 55% at 85% 20%, rgba(90,140,255,.2), transparent 70%), radial-gradient(60% 40% at 50% 110%, rgba(170,90,255,.14), transparent 70%) } /* aurora */
+#panel[data-id=film]::before { background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px), radial-gradient(70% 50% at 70% 0%, rgba(255,140,100,.18), transparent 70%) } /* film grain */
+#panel[data-id=inside]::before { background: conic-gradient(from 210deg at 80% 10%, rgba(120,170,255,.16), transparent 12%, rgba(180,140,255,.12) 24%, transparent 36%, rgba(100,200,255,.14) 50%, transparent 64%), conic-gradient(from 30deg at 10% 90%, rgba(120,170,255,.1), transparent 20%, rgba(255,255,255,.05) 40%, transparent 60%) } /* crystal facets */
+#panel[data-id=road]::before { background: radial-gradient(40% 30% at 20% 20%, rgba(53,211,153,.16), transparent 70%), radial-gradient(35% 30% at 60% 35%, rgba(245,180,74,.12), transparent 70%), radial-gradient(40% 35% at 85% 70%, rgba(91,155,255,.14), transparent 70%) } /* ink */
+#panel[data-id=games]::before { background: linear-gradient(rgba(180,120,255,.06) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(180,120,255,.06) 1px, transparent 1px) 0 0 / 28px 28px, radial-gradient(60% 50% at 80% 0%, rgba(180,110,255,.2), transparent 70%) } /* prism grid */
+#panel[data-id=get]::before { background: radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 32% 62%, #fff, transparent), radial-gradient(1.4px 1.4px at 58% 24%, #fff, transparent), radial-gradient(1px 1px at 78% 48%, #fff, transparent), radial-gradient(1.2px 1.2px at 88% 14%, #fff, transparent), radial-gradient(1px 1px at 44% 84%, #fff, transparent), radial-gradient(55% 45% at 75% 0%, rgba(255,204,90,.18), transparent 70%) } /* constellation */
+#panel[data-id=source]::before { background: radial-gradient(120% 60% at 0% 0%, rgba(150,190,240,.14), transparent 60%), repeating-conic-gradient(from 0deg at 100% 100%, rgba(255,255,255,.025) 0 4deg, transparent 4deg 9deg) } /* marble threads */
+#panel header { border-bottom: 1px solid rgba(255,255,255,.08) }
+#panel h2, #pbody h3, .cards h3 { font-family: var(--f-display) }
+#panel h2 { font-size: var(--t-h2) }
+#pbody { font-size: var(--t-body) }
+#pbody .lead { font-size: var(--t-lead); max-width: 62ch }
+#pbody .note, .cards p { font-size: var(--t-small) }
+#pbody > * { animation: rise .7s var(--spring) backwards } #pbody > :nth-child(2) { animation-delay: .05s } #pbody > :nth-child(3) { animation-delay: .1s } #pbody > :nth-child(4) { animation-delay: .15s } #pbody > :nth-child(n+5) { animation-delay: .2s }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) } }
+@keyframes land { 0% { opacity: 0; transform: translateY(8px) scaleY(.96) } 60% { opacity: 1 } }
+.cards small, .eds small { display: inline-block; margin-left: 8px; padding: 3px 8px; border-radius: 999px; font: 600 var(--t-micro)/1.2 var(--f-text); letter-spacing: .08em; text-transform: uppercase; vertical-align: 2px; text-shadow: none }
+small.now { background: rgba(53,211,153,.16); color: #5ff0b5; box-shadow: inset 0 0 0 1px rgba(53,211,153,.35) }
+small.soon { background: rgba(245,180,74,.14); color: #ffc56a; box-shadow: inset 0 0 0 1px rgba(245,180,74,.35) }
+.cards b { color: var(--text) }
+#pbody h3 + .cards { margin-top: 4px }
+
+/* the island part: the real island, on its own small page, scaled up to fill the box */
+.islandbox { position: relative; height: 250px; margin: 6px 0 16px; border-radius: 18px; overflow: hidden; background: #000; box-shadow: var(--rim), inset 0 -60px 80px -40px rgba(255,150,70,.12) }
+.islandbox iframe { position: absolute; left: 50%; top: 0; width: 760px; height: 250px; border: 0; transform-origin: 50% 0; background: #000 }
+.islandbox .hint { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; color: var(--dim); font-size: 13px; pointer-events: none }
+
+@media (prefers-reduced-motion: reduce) { #pbody > *, #answer { animation: none } .btn, .cards article, #panel, .mark { transition-duration: .01s } }
+@media (max-width: 860px) { .mark { position: absolute } }

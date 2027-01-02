@@ -1,4 +1,4 @@
-// Workstation's web page. The scene is the desktop's own 3D engine (engine/, copied from the app by build.mjs), running live in your browser:
+// Win.lumen's web page. The scene is the desktop's own 3D engine (engine/, copied from the app by build.mjs), running live in your browser:
 // the core, the floor it floats over and a rolling count above it. The names around the edge open glass over it, as on the desktop.
 import { world } from './engine/world.js'
 import { cells } from './engine/font.js'
@@ -8,7 +8,7 @@ import { roadmap, suggest, CORE_X, CORE_SC } from './road.js'
 const $ = s => document.querySelector(s), canvas = $('#scene'), body = document.body
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const TAU = Math.PI * 2, N = 6400, mix = (a, b, k) => a + (b - a) * k, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), sm = k => k * k * (3 - 2 * k)
-const TINT = { home: [.4, .65, 1], film: [1, .56, .42], live: [.25, .95, .65], does: [.45, .68, 1], games: [.72, .45, 1], get: [1, .8, .35], source: [.62, .78, .95] }
+const TINT = { home: [.4, .65, 1], island: [1, .62, .42], inside: [.5, .72, 1], road: [.45, .9, .72], film: [1, .56, .42], live: [.25, .95, .65], does: [.45, .68, 1], games: [.72, .45, 1], get: [1, .8, .35], source: [.62, .78, .95] }
 
 let W3 = null
 try { W3 = document.documentElement.classList.contains('phone') ? null : world(canvas) } catch (e) { console.error(e); body.classList.add('flat') } /* phones get phone.js's page, without the 3D scene */
@@ -80,11 +80,9 @@ const quick = () => { const c = navigator.connection; return !c || !c.saveData &
 const tier = (async () => { const av1 = document.createElement('video').canPlayType(AV1) !== '', k4 = av1 && await smooth(3840, 2160, 9e6), k2 = av1 && await smooth(2560, 1440, 5.5e6); return { clip: k4 ? '' : '-h264', k4: k4 && quick(), k2 } })()
 const FILMS = { '4K': 'film-2160.mp4', '1440p': 'film-1440.mp4', '1440p ': 'film-1440-h264.mp4' }
 let pick = 'Auto'; try { pick = localStorage.getItem('ws-q') || 'Auto' } catch {}
-async function film(v, q) {
-  const t = await tier, best = t.k4 ? '4K' : t.k2 ? '1440p' : '1440p ', want = pick === 'Auto' ? best : pick === '4K' && t.k2 ? '4K' : t.k2 ? '1440p' : '1440p '
-  const at = v.currentTime || 0, playing = !v.paused; v.src = 'media/' + FILMS[want]; v.dataset.q = want; if (at) v.currentTime = at; if (playing || !at) v.play().catch(() => {})
-  q.textContent = (pick === 'Auto' ? 'Auto · ' : '') + want.trim()
-  let stalls = 0; v.onwaiting = () => { if (v.dataset.q === '4K' && pick === 'Auto' && ++stalls >= 2 && v.currentTime > 1) { pick = 'Auto'; t.k4 = false; film(v, q) } } // stalls twice: one step down, same moment
+async function film(v, q) { /* one trailer for now: the 1080p cut with the Win.lumen name (the 4K and 1440p files still show the old name) */
+  const at = v.currentTime || 0, playing = !v.paused; v.src = 'media/trailer-1080.mp4'; v.dataset.q = '1080p'; if (at) v.currentTime = at; if (playing || !at) v.play().catch(() => {})
+  q.textContent = '1080p'; q.hidden = true
 }
 tier.then(t => document.querySelectorAll('.pv video[data-v]').forEach(v => { v.src = `media/${v.dataset.v}${t.clip}.mp4`; v.preload = 'metadata' }))
 
@@ -93,8 +91,8 @@ const when = () => { const d = new Date(); $('#when').textContent = d.toLocaleDa
 when(); setInterval(when, 15000)
 
 // the way round the page: the next name to look at pulses in moving colour. Hovering it starts a 4-second wait, then the next one takes over.
-// The film first, then game mode, then trying the real desktop, then getting it. A visitor who comes back carries on where they were.
-const PATH = ['film', 'games', 'live', 'get']
+// The island first, then trying the real desktop, then the film, then getting it. A visitor who comes back carries on where they were.
+const PATH = ['island', 'live', 'film', 'get']
 let step = 0, waiting = 0; try { step = Math.min(PATH.length, +(localStorage.getItem('ws-step') ?? 0) || 0) } catch {}
 if (/[?&]tour\b/.test(location.search)) { step = 0; try { localStorage.removeItem('ws-step') } catch {} } /* ?tour starts the guided tour again */
 let lit = null /* the name the butterfly has flown into; only then does it light up */
@@ -121,7 +119,8 @@ function show(id) {
   }
   if (open === 'road') { RM?.unbuild(performance.now()); body.classList.remove('roadmode') } /* from the road map straight to another part */
   stopFilm(); open = id; $('#ptitle').textContent = src.dataset.title; const b = $('#pbody'); b.replaceChildren(...[...src.children].map(n => n.cloneNode(true))); b.scrollTop = 0
-  const f = b.querySelector('iframe[data-src]'); if (f) { f.src = f.dataset.src; fit() }
+  $('#panel').dataset.id = id
+  for (const f of b.querySelectorAll('iframe[data-src]')) f.src = f.dataset.src; fit()
   const v = b.querySelector('#film'), q = b.querySelector('.filmbox .q'); if (v) { film(v, q); q.onclick = () => { pick = { Auto: '4K', '4K': '1440p', '1440p': 'Auto' }[pick] ?? 'Auto'; try { localStorage.setItem('ws-q', pick) } catch {} film(v, q) } }
   if (id === 'does') features(b)
   $('#panel').hidden = false; body.classList.add('open'); body.classList.remove('hovering'); document.querySelectorAll('.spot').forEach(s => s.classList.remove('on'))
@@ -150,32 +149,41 @@ const stopFilm = () => $('#pbody video')?.pause()
 $('#back').onclick = close; $('#edge').onclick = close; if (RM) RM.layer.querySelector('[data-road-back]').onclick = close
 addEventListener('keydown', e => { if (e.key === 'Escape' && open) close() })
 // the live desktop is laid out at 1920 x 1080 and scaled to fit its frame, so it looks exactly as it does on a monitor
-function fit() { const fr = $('#pbody .frame'), f = fr?.querySelector('iframe'); if (f) f.style.transform = `scale(${fr.clientWidth / 1920})` }
+function fit() {
+  const fr = $('#pbody .frame'), f = fr?.querySelector('iframe'); if (f) f.style.transform = `scale(${fr.clientWidth / 1920})`
+  const ib = $('#pbody .islandbox'), g = ib?.querySelector('iframe'); if (g) { const w = +g.dataset.w, h = +g.dataset.h, k = Math.min(1.6, ib.clientWidth / w); g.style.width = w + 'px'; g.style.height = h + 'px'; g.style.transform = `translateX(-50%) scale(${k})`; ib.style.height = Math.round(h * k) + 'px' } /* the island's own small page, scaled up to fill its box */
+}
 addEventListener('resize', () => { fit(); if (!RM) return; RM.resized(performance.now()); if (open === 'road' && (RM.state === 'build' || RM.state === 'rest') && !road3d()) show('road') /* too small for the scene now: the page instead */ })
 // the suggestion box at the end of the road map: it opens a GitHub issue in a new tab, nothing is sent from here
 document.addEventListener('submit', e => { const f = e.target.closest?.('form.suggest'); if (f) { e.preventDefault(); suggest(f) } })
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.matches?.('form.suggest textarea')) { e.preventDefault(); suggest(e.target.form) } })
 if (location.hash.length > 1) show(location.hash.slice(1))
 
-// the bar: Tiffany answers questions about Workstation, here on the page
+// the bar: Tiffany answers questions about Win.lumen, here on the page
 const FAQ = [
+  [/island|notch|dynamic|top of the screen/, 'The island is the notch at the top of your screen. The song, Discord and every notification show in it, and it opens into tabs when your pointer comes. Drag Spotify or Discord off and they float as pills.', 'island'],
+  [/notif|message|whatsapp|telegram|discord/, 'Every notification drops from the island at the top: Discord, WhatsApp, Telegram and the rest, with a picture and the words. Discord is your own Discord app, one press away.', 'island'],
   [/real|fake|ad\b|actually|cgi|render/, 'It\'s real. Open "See it live": that\'s the actual desktop, running in your browser with sample chats.', 'live'],
-  [/price|cost|free|pay|money/, 'Workstation is free and open source (MIT). Claude itself uses your own Claude plan.', 'get'],
+  [/edition|explorer|shell|replace|taskbar|alongside|whole desktop/, 'Two editions: Alongside runs with Windows Explorer, and it\'s the one you download today. Whole desktop replaces Explorer entirely, with the 3D bar as your taskbar. It\'s coming, not released yet.', 'inside'],
+  [/price|cost|free|pay|money/, 'Win.lumen is free and open source (MIT). Claude itself uses your own Claude plan.', 'get'],
   [/mac|linux|windows|os\b/, 'Windows 10 and 11, for now.', 'get'],
-  [/download|install|get it|setup|where/, 'Download it from GitHub, unzip it and run Workstation.exe. Version 0.1 has no installer yet.', 'get'],
-  [/need|require|spec|laptop|gpu|ram|slow|fast/, 'Windows 10 or 11, Node.js 20 and Claude Code. The 3D scales down on slower PCs: pick Balanced or Saver in Settings.', 'get'],
-  [/claude|anthropic|model|codex|ai\b/, 'Every Claude Code session becomes a conversation on your desktop, under your own Claude account. Other AIs like Codex or local models can join as helpers.', 'live'],
+  [/download|install|get it|setup|where|version/, 'Version 0.3.3 is out: one file from GitHub, then Tiffany sets up the rest with you. Open Get it.', 'get'],
+  [/need|require|spec|laptop|gpu|ram|slow|fast/, 'Windows 10 or 11 and any NVIDIA, AMD or Intel graphics. The installer gets Node.js, Claude Code and WebView2 if your PC needs them.', 'get'],
+  [/file|search|index|explorer/, 'Files keeps its own index of every file name on every drive: a search answers in 4 ms, where Windows Search takes 119 ms.', 'inside'],
+  [/glass|look|design|motion|animat/, 'Every panel is clear glass with its own motif inside, and everything moves with weight and a spring. Less motion keeps it calm.', 'inside'],
+  [/claude|anthropic|model|codex|ai\b|token|usage|limit/, 'Tiffany is the AI at the centre. Claude or Codex does the work, under your own account, and your usage limits and token counts show live.', 'inside'],
+  [/studio|photo|video|blender|godot|3d\b/, 'Studio has Photo, Video, Motion, Web, 3D and Games, with Tiffany working live inside each one.', 'inside'],
   [/game|steam|epic|xbox|controller/, 'Game mode keeps every Steam account signed in at once, with Epic and Xbox in the same library. Pick who\'s playing, like on a console.', 'games'],
-  [/netflix|youtube|twitch|spotify|stream|show/, 'Netflix, YouTube, Twitch and Spotify open inside game mode, without leaving the desktop.', 'games'],
+  [/netflix|youtube|twitch|spotify|stream|show/, 'Spotify docks in the island at the top; Netflix, YouTube and Twitch open inside game mode.', 'games'],
   [/privacy|data|safe|secure|password/, 'Your files, settings, brain notes and voice stay on your PC. Chats go to Anthropic under your account, as in the Claude app.', 'source'],
-  [/voice|talk|speak|tiffany/, 'Say "Tiffany, open Chrome" or "Tiffany, ask Claude to…". She controls your PC and talks to Claude for you.', 'live'],
+  [/voice|talk|speak|tiffany/, 'Say "Tiffany, open Chrome" or "Tiffany, ask Claude to...". She runs your PC and talks to Claude for you.', 'live'],
   [/code|source|github|open source|licen/, 'All of it is on GitHub under the MIT licence.', 'source'],
-  [/light|rgb|keyboard/, 'RGB mode turns the desktop and your PC\'s lights through the colours together.', 'live'],
+  [/name|workstation|lumen/, 'Win.lumen is its name, and Tiffany is still the AI inside.', 'inside'],
 ]
 let typing = 0
 $('#bar').onsubmit = e => {
   e.preventDefault(); const q = $('#ask').value.trim().toLowerCase(); if (!q) return
-  const hit = FAQ.find(([re]) => re.test(q)), text = hit ? hit[1] : 'I can tell you what Workstation does, about game mode, privacy, what it needs and how to get it.'
+  const hit = FAQ.find(([re]) => re.test(q)), text = hit ? hit[1] : 'I can tell you about the island, the 3D bar, the glass, Files, game mode, privacy, what it needs and how to get it.'
   const a = $('#answer'); a.hidden = false; a.replaceChildren(Object.assign(document.createElement('b'), { textContent: 'Tiffany' }), document.createTextNode(''))
   const node = a.lastChild; let n = 0; clearInterval(typing); typing = setInterval(() => { n += 2; node.textContent = text.slice(0, n); if (n >= text.length) { clearInterval(typing); if (hit) { const go = Object.assign(document.createElement('button'), { className: 'btn', type: 'button', textContent: 'Show me' }); go.style.marginLeft = '10px'; go.onclick = () => { a.hidden = true; show(hit[2]) }; a.append(go) } } }, calm ? 1 : 16)
   $('#ask').value = ''
@@ -183,12 +191,12 @@ $('#bar').onsubmit = e => {
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#bar')) $('#answer').hidden = true })
 
 /* Sharing: on a phone, its own share sheet; elsewhere a small glass menu. Repost downloads the 1080p trailer and copies a caption with the link. */
-{ const SITE = 'https://adazan21.github.io/tiffany/', TRAILER = SITE + '#film', LINE = 'Your desktop, alive. Tiffany is a living 3D desktop for Windows with Claude built in.', enc = encodeURIComponent
+{ const SITE = 'https://adazan21.github.io/tiffany/', TRAILER = SITE + '#film', LINE = 'Your desktop, alive. Win.lumen is a living 3D desktop for Windows, with Tiffany at its centre.', enc = encodeURIComponent
   const menu = document.createElement('div'); menu.id = 'sharemenu'; menu.hidden = true; menu.setAttribute('role', 'menu'); document.body.append(menu)
   const note = t => { let n = document.getElementById('sharenote'); if (!n) { n = document.createElement('div'); n.id = 'sharenote'; document.body.append(n) } n.textContent = t; n.classList.add('on'); clearTimeout(note.t); note.t = setTimeout(() => n.classList.remove('on'), 2600) }
   const copy = async t => { try { await navigator.clipboard.writeText(t); return true } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy') } catch {} a.remove(); return ok } }
   function open(at, url, text) {
-    const places = [['Copy link', null], ['X', 'https://x.com/intent/post?text=' + enc(text) + '&url=' + enc(url)], ['Reddit', 'https://www.reddit.com/submit?url=' + enc(url) + '&title=' + enc(text)], ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)], ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(url)], ['WhatsApp', 'https://wa.me/?text=' + enc(text + ' ' + url)], ['Email', 'mailto:?subject=' + enc('Tiffany: your desktop, alive') + '&body=' + enc(text + '\n\n' + url)]]
+    const places = [['Copy link', null], ['X', 'https://x.com/intent/post?text=' + enc(text) + '&url=' + enc(url)], ['Reddit', 'https://www.reddit.com/submit?url=' + enc(url) + '&title=' + enc(text)], ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)], ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(url)], ['WhatsApp', 'https://wa.me/?text=' + enc(text + ' ' + url)], ['Email', 'mailto:?subject=' + enc('Win.lumen: your desktop, alive') + '&body=' + enc(text + '\n\n' + url)]]
     menu.replaceChildren(...places.map(([name, href]) => { const b = document.createElement(href ? 'a' : 'button'); b.textContent = name; b.setAttribute('role', 'menuitem'); if (href) { b.href = href; b.target = '_blank'; b.rel = 'noopener' } else { b.type = 'button'; b.onclick = async () => { note(await copy(url) ? 'Link copied' : url); menu.hidden = true } } return b }))
     const r = at.getBoundingClientRect(); menu.hidden = false; const w = menu.offsetWidth, hh = menu.offsetHeight
     menu.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px'; menu.style.top = (r.top - hh - 10 > 12 ? r.top - hh - 10 : r.bottom + 10) + 'px'
