@@ -11,14 +11,14 @@ const RPC = { off: 'Off: the island is off, or the call row is switched off.', n
 export function islandSettings(h, redraw) {
   const S = window.__ws ?? { prefs: {} }, P = () => S.prefs ?? {}
   const set = p => { S.prefs = { ...P(), ...p }; engine({ t: 'prefs', prefs: p }); window.__island?.draw?.(); redraw() }
-  const shown = () => Array.isArray(P().islandShow) ? P().islandShow : ['spotify', 'discord', 'wifi', 'vol', 'time']
+  const shown = () => Array.isArray(P().islandShow) ? P().islandShow : ['spotify', 'discord'] /* minimised: only the apps' logos; Wi-Fi, sound and the clock live in the opened island (asked for) */
   const docked = () => Array.isArray(P().pillDock) ? P().pillDock : []
   const where = id => shown().includes(id) && !docked().includes(id) ? 'island' : docked().includes(id) ? 'bar' : 'pill'
   const place = (id, to) => { const show = new Set(shown()), dock = new Set(docked()); show.delete(id); dock.delete(id); if (to === 'island') show.add(id); if (to === 'bar') dock.add(id); set({ islandShow: [...show], pillDock: [...dock] }) }
   const on = !!P().island, call = window.__island?.call, rpc = call?.rpc?.() ?? { state: 'off' }
   if (call && !call.__settings) { call.__settings = true; call.listen(() => { if (document.querySelector('#winset .isl-set')) redraw() }) }
   const secret = el('input', { type: 'password', class: 'isl-in', placeholder: 'Paste the app\'s client secret', autocomplete: 'off', spellcheck: false, 'aria-label': 'Discord client secret' })
-  const client = el('input', { type: 'text', class: 'isl-in', value: P().islandDiscordClient || '', placeholder: '1588643452508176567 (Workstation\'s own)', spellcheck: false, 'aria-label': 'Discord client ID' })
+  const client = el('input', { type: 'text', class: 'isl-in', value: P().islandDiscordClient || '', placeholder: '1588643452508176567 (Win.lumen\'s own)', spellcheck: false, 'aria-label': 'Discord client ID' })
   return [el('div', { class: 'isl-set' },
     el('h4', {}, 'Island'),
     h.flip('Island', 'A black notch at the top of the screen with your song, Discord, Wi-Fi, volume and the clock; it opens into music, volume, tasks, the clipboard, a file shelf and your apps.', on, v => set({ island: v })),

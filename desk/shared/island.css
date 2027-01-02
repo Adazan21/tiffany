@@ -135,6 +135,11 @@ body.lessmotion #discordpill{transition:box-shadow .35s}
 /* a free pill (dragged off the island onto the screen): not part of the bar, so it stays where it was let go, seen and clickable, when the bar hides; landing, it is there at once (no fade in) */
 html body:not(.full3d) #pill.free,html body:not(.full3d) #discordpill.free{translate:none!important;opacity:1!important;pointer-events:auto!important}
 #pill.landing .pcard,#discordpill.landing{transition:none!important}
+/* while a pill is carried (island-drag.js docks): every place it can go lights up, softly at first, brighter and a little fuller as it comes near (--n, 0 to 1) */
+.idock{--n:0;position:fixed;z-index:24;pointer-events:none;box-sizing:border-box;opacity:0;transition:opacity .22s ease-out,scale .18s ease-out;scale:calc(1 + var(--n) * .035);box-shadow:0 0 0 1.5px rgba(255,255,255,calc(.22 + var(--n) * .55)),0 0 calc(8px + var(--n) * 26px) calc(var(--n) * 4px) rgba(120,196,255,calc(.16 + var(--n) * .42)),inset 0 0 calc(6px + var(--n) * 16px) rgba(120,196,255,calc(.08 + var(--n) * .2));background:rgba(120,196,255,calc(.03 + var(--n) * .07))}
+.idock.on{opacity:1}
+.idock-island{z-index:61}
+body.lessmotion .idock{scale:none;transition:opacity .2s}
 
 /* ---- the Discord card (the Discord pill's click): black glass lit blurple from the left, the badge as its face, the clock at the right */
 #discall{position:fixed;z-index:47;left:50%;top:156px;translate:-50% 0;display:flex;flex-direction:column;gap:12px;min-width:360px;max-width:440px;padding:16px 20px 18px;border-radius:28px;color:#f4f5f8;overflow:hidden;isolation:isolate;
@@ -184,12 +189,27 @@ body.lessmotion #island .irow,body.lessmotion #island .iglow{transition:opacity 
 #island .cbtn.on{background:rgba(237,66,69,.22);color:#ff8a8d}
 #island .cbtn.leave{background:rgba(237,66,69,.85)}#island .cbtn.leave:hover{background:rgb(237,66,69)}
 #discall .dcall{display:flex;flex-direction:column;gap:10px}
+/* a face whose picture has not come yet: the name's first letter on Discord's blurple; each face in the card and the Call tab has its name under it */
+#island .cface .cini,#discall .cface .cini{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(150deg,#6d78f5,#4752c4);color:#fff;font:650 10px/1 "Segoe UI Variable Text","Segoe UI",sans-serif}
+#island .cface.big .cini,#discall .cface.big .cini{font-size:21px}
+#discall .cface{position:relative;flex:none;display:block;border-radius:50%}#discall .cface img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#2a2c35}
+#island .cwho,#discall .cwho{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:60px;min-width:0}
+#island .cwho .cname,#discall .cwho .cname{max-width:100%;font:550 11.5px/1.2 "Segoe UI Variable Text","Segoe UI",sans-serif;color:rgba(235,238,245,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .16s}
+#island .cwho.talk .cname,#discall .cwho.talk .cname{color:#57d38a}
+#island .gcall .cfaces{gap:10px}
 
 /* ---- the hidden line (islandHidden): a thin line at the top edge until the pointer comes */
 #island.thin{width:168px;height:6px}
 #island.thin .irow{display:none}
 #island.thin .iglow{opacity:0!important}
 #island.thin .irim::after{left:20%;right:20%;opacity:.5}
+/* ---- the line over a maximised app (island.js "maxtop"): the window's tabs and buttons under it stay clickable; it opens only when the pointer
+   rests on it. A few pixels round it still hear the pointer (::before), so resting just beside it counts too. A call: a small green dot. */
+#island.line{width:var(--lw,150px);height:5px}
+#island.line::before{content:'';position:absolute;left:-6px;right:-6px;top:0;bottom:-4px}
+#island.line .ibg{box-shadow:0 1px 0 rgba(255,255,255,.08),0 0 12px rgba(150,175,255,.16),0 3px 8px -2px rgba(0,0,0,.5)}
+#island.line .irim::after{left:14%;right:14%;opacity:.95;background:linear-gradient(90deg,transparent,rgba(190,205,255,.5),transparent)}
+#island.line.lcall::after{content:'';position:absolute;right:9px;top:.5px;width:4px;height:4px;border-radius:50%;background:#34d36b;box-shadow:0 0 6px rgba(52,211,107,.9);pointer-events:none}
 /* ---- over a full-screen game: only the song, the call and the clock; "Stay over full-screen games" off: nothing */
 body.full3d #island .ichip:is([data-id=wifi],[data-id=vol]),body.full3d #island .isw{display:none}
 body.full3d #island.nogame{display:none}

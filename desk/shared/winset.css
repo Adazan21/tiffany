@@ -145,9 +145,9 @@ body.appwin .winset.gx{background:transparent!important} /* a window of its own:
 .winset.gx .ws-tab:hover:not([aria-current=page]){background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 0 0 1px rgba(0,0,0,.2)}
 .winset.gx :is(.btn:not(.main),.choose button,select,input[type=text],input[type=search],input[type=number],textarea){background:var(--gx-pill);border-color:transparent;box-shadow:var(--gx-rim);color:var(--text)}
 .winset.gx :is(.choose button[aria-pressed=true]){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--blue,#609cff) 86%,#fff),0 0 0 1px rgba(0,0,0,.44),0 0 18px -6px var(--blue,#609cff)}
-.winset.gx :is(.ws-status,.ws-map,.ws-browse){background:rgba(12,16,26,.34);box-shadow:var(--gx-rim);border-color:transparent}
-.winset.gx .set input[role=switch]:not(:checked){background-color:rgba(12,16,26,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 0 0 1px rgba(0,0,0,.3)}
-.winset.gx input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--blue) var(--f),rgba(12,16,26,.72) var(--f));box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.35)}
+.winset.gx :is(.ws-status,.ws-map,.ws-browse){background:rgba(12,16,26,min(.92,calc(.34*var(--glass-k,1))));box-shadow:var(--gx-rim);border-color:transparent}
+.winset.gx .set input[role=switch]:not(:checked){background-color:rgba(12,16,26,min(.92,calc(.7*var(--glass-k,1))));box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 0 0 1px rgba(0,0,0,.3)}
+.winset.gx input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--blue) var(--f),rgba(12,16,26,min(.92,calc(.72*var(--glass-k,1)))) var(--f));box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.35)}
 .winset.gx :is(.btn.main,.ws-screen,.ws-swatch){text-shadow:none}
 body.appwin .winset.gx .ws-body{padding-top:8px}
 .winset.gx :is(.ws-nav,.ws-main){scrollbar-color:rgba(255,255,255,.34) transparent}

@@ -224,7 +224,7 @@ export function pill(S) {
     oncontextmenu: q ? e => { e.preventDefault(); e.stopPropagation(); toQueue(it, r) } : null, onkeydown: q ? e => { if (e.key === 'q' || e.key === 'Q') { e.preventDefault(); toQueue(it, r) } } : null },
     extra?.tile ?? pic(it.img, it.round), el('span', { class: 'rt' }, el('b', {}, it.name), el('small', {}, it.sub || '')),
     el('span', { class: 'rd' }, q ? [el('span', { class: 'rdur' }, it.dur ? time(it.dur) : ''), el('span', { class: 'qadd', role: 'button', 'aria-label': 'Add to queue', title: 'Add to queue', onclick: e => { e.stopPropagation(); toQueue(it, r) } }, svg(ICON.qadd), svg(ICON.qok, 'qok'))] : extra?.right ?? (it.dur ? time(it.dur) : ''))); return r }
-  on('spotify.queued', m => { const r = qwait.get(m.uri); qwait.delete(m.uri); if (r) { r.classList.remove('qing'); if (!m.fail) { r.classList.add('qd'); setTimeout(() => r.classList.remove('qd'), 1800) } } if (m.fail) return; delete cur.lists.queue; if (cur.view === 'queue') setTimeout(() => ask('queue'), 400) })
+  on('spotify.queued', m => { const r = qwait.get(m.uri); qwait.delete(m.uri); if (r) { r.classList.remove('qing'); if (!m.fail) { r.classList.add('qd'); setTimeout(() => r.classList.remove('qd'), 1800) } } if (m.fail) return; delete cur.lists.queue; if (st.sheet && cur.view === 'queue') setTimeout(() => ask('queue'), 400) })
   const head = t => el('div', { class: 'rh' }, t)
   const note = t => el('div', { class: 'rn' }, t)
   const ghosts = () => rows.replaceChildren(...Array.from({ length: 5 }, () => el('div', { class: 'srow ghost', 'aria-hidden': 'true' }, el('i'), el('span', { class: 'rt' }, el('b'), el('small')))))
@@ -325,6 +325,7 @@ export function pill(S) {
   const at = { x: null, y: null, bot: null, mode: '', tucked: false, hidden: false, why: null }
   const barOf = () => { const b = document.getElementById('bar'); if (!b) return null; if (document.body.classList.contains('askshut') && getComputedStyle(b).visibility !== 'hidden') { const k = document.getElementById('shelf3d'), r = k && rest(k), d = k ? parseFloat(getComputedStyle(k).getPropertyValue('--dockin')) || 0 : 0; if (r && r.width > 40) return new DOMRect(r.left, r.top + d, r.width, r.height - d) } /* the glass, below the room the keys rise into (bar3d.css --dockin) */ /* the typing bar put away (bar3d.js): beside the docked app pill, on its middle line; not where the bar is not drawn (the desktop's page of the split) */ const r = rest(b), cs = getComputedStyle(b), B = document.body.classList; if (r.width < 40 || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < .05 && !B.contains('barhide') && !B.contains('barfade')) return null; return r } /* where the bar stands in its place: hidden, it slides away with the pill (bar3d.js) */
   function place() {
+    if (box.classList.contains('dragging')) return /* carried (island.js): the hand has it, nothing puts it back mid-drag */
     if (performance.now() < (window.__askGlideTo || 0)) return /* gliding with the app pill (bar3d.js askGlide): it is already on its way to its new place */
     { const F = S.prefs?.pillFree?.spotify, free = !!F && !(S.prefs?.pillDock ?? []).includes('spotify') && !window.__islandHold?.spotify; box.classList.toggle('free', free)
       if (free) { /* a free pill (dragged off the island onto the screen): where it was let go, its centre kept as a share of the screen, always whole on it */
@@ -367,9 +368,9 @@ export function pill(S) {
   function target() {
     const H = innerHeight, half = (at.bot ?? H - 26) - (at.y ?? H - 56)
     if (st.size === 'large') {
-      const k = Math.max(.62, Math.min(1.25, H / 1440, ((at.bot ?? H) - 20) / PHONE.h)), w = PHONE.w * k, h = PHONE.h * k, x = Math.max(0, w + 8 - (at.x ?? w))
-      card.style.setProperty('--k', k.toFixed(4)); return { w, h, r: PHONE.r * k, b: half, x: -x } }
-    if (st.size === 'medium') { const x = Math.max(0, MED.w + 8 - (at.x ?? MED.w)); return { w: MED.w, h: MED.h, r: 26, b: half, x: -x } }
+      const free = at.mode === 'free', y = at.y ?? H, k = Math.max(.62, Math.min(1.25, H / 1440, free ? (H - 16) / PHONE.h : ((at.bot ?? H) - 20) / PHONE.h)), w = PHONE.w * k, h = PHONE.h * k, x = Math.max(0, w + 8 - (at.x ?? w))
+      card.style.setProperty('--k', k.toFixed(4)); return { w, h, r: PHONE.r * k, b: free ? Math.max(8 - y, Math.min(Math.max(half, h + 8 - y), H - 8 - y)) : half, x: -x } } /* a free pill high on the screen opens downwards: the player is never cut off by the screen's top edge */
+    if (st.size === 'medium') { const x = Math.max(0, MED.w + 8 - (at.x ?? MED.w)), b = at.mode === 'free' ? Math.max(half, MED.h + 8 - (at.y ?? H)) : half; return { w: MED.w, h: MED.h, r: 26, b, x: -x } } /* a free pill near the top edge opens downwards, whole on the screen */
     if (st.size === 'disc') return { w: DISC, h: DISC, r: DISC / 2, b: DISC / 2, x: 0 }
     return { w: SMALL.w, h: SMALL.h, r: SMALL.h / 2, b: SMALL.h / 2, x: 0 }
   }

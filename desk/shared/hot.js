@@ -103,7 +103,7 @@ function swap() {
   keepDraft()
   const was = liveWin(), st = stateOf(was)
   const frame = document.createElement('iframe')
-  frame.title = 'Workstation'
+  frame.title = 'Win.lumen'
   frame.setAttribute('allow', 'autoplay; clipboard-read; clipboard-write; fullscreen; gamepad')
   frame.setAttribute('tabindex', '-1')
   frame.setAttribute('data-hot', '') /* a page of its own (link.js) */

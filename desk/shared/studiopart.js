@@ -33,7 +33,7 @@ export const STUDIOS = [
   { k: 'motion', name: 'Motion', app: 'Motion graphics', hue: '#4cc9ff', does: 'Tiffany animates titles, lower thirds, counters and intros on a live stage while you watch, then exports them or sends them to Video.' },
   { k: 'web', name: 'Web', app: 'Web studio', hue: '#3fe0c5', does: 'Tiffany builds websites in front of you, section by section with the code beside it, then saves a folder you can put online.' },
   { k: 'blender', name: '3D', app: 'Blender', hue: '#ffa04d', does: 'Tiffany builds, lights and renders scenes in Blender as you watch, and saves them as .blend files.' },
-  { k: 'godot', name: 'Games', app: 'Workstation Engine', hue: '#5fa8ff', does: 'Tiffany makes a game you can play in Workstation Engine, our own build of Godot: the scenes, the scripts and a test run.' },
+  { k: 'godot', name: 'Games', app: 'Win.lumen Engine', hue: '#5fa8ff', does: 'Tiffany makes a game you can play in Win.lumen Engine, our own build of Godot: the scenes, the scripts and a test run.' },
 ]
 
 /// o: { S, el, row, act, toast, changed() } from app.js. Returns the part (title, note, small, full...) plus what the names on screen say (tell).
@@ -98,7 +98,7 @@ export function studioPart(o) {
   const opened = () => STUDIOS.filter(s => now(s.k).open)
   const busyOne = () => STUDIOS.find(s => now(s.k).busy)
   const say = l => l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' and ' + l.at(-1)
-  const head = () => { const l = opened(); return l.length ? (l.length > 2 ? l.length + ' open' : say(l.map(s => s.k === 'blender' ? 'Blender' : s.k === 'godot' ? 'Workstation Engine' : s.name)) + ' open') : STUDIOS.length + ' apps' }
+  const head = () => { const l = opened(); return l.length ? (l.length > 2 ? l.length + ' open' : say(l.map(s => s.k === 'blender' ? 'Blender' : s.k === 'godot' ? 'Win.lumen Engine' : s.name)) + ' open') : STUDIOS.length + ' apps' }
 
   // ---- the full section: four big cards
   const fileRow = f => el('button', { class: 'stfile', type: 'button', title: f.path, onclick: e => { e.stopPropagation(); open(f.k, f) } }, el('b', {}, f.name), el('small', {}, [f.where, f.at ? ago(f.at) + (ago(f.at) === 'now' ? '' : ' ago') : ''].filter(Boolean).join(' · ')))
@@ -116,7 +116,7 @@ export function studioPart(o) {
   }
   const part = {
     side: 'L', title: 'Studio', need: () => 560, weight: () => .9 + (opened().length ? .3 : 0) + (busyOne() ? .3 : 0),
-    note: () => { const b = busyOne(); return b ? 'Tiffany is working in ' + (b.k === 'blender' ? 'Blender' : b.k === 'godot' ? 'Workstation Engine' : b.name) : head() },
+    note: () => { const b = busyOne(); return b ? 'Tiffany is working in ' + (b.k === 'blender' ? 'Blender' : b.k === 'godot' ? 'Win.lumen Engine' : b.name) : head() },
     small: () => el('div', { class: 'scroll' }, STUDIOS.map(s => { const n = now(s.k), r = recent(s.k)[0]; return o.row(n.busy ? 'g' : n.open ? 'b' : '', s.name, n.busy ? 'working' : n.open ? 'open' : r ? ago(r.at) : '', n.busy || (n.open ? n.what : r ? r.name : s.app), () => open(s.k)) })),
     full: () => { wake(); return el('div', { class: 'scroll' }, el('div', { class: 'studios' }, STUDIOS.map(card)), el('p', { class: 'muted sthint' }, 'You can also type Photo, Video, Motion, Web, Blender or Engine in the bar, or ask Tiffany to make something in one.')) },
   }

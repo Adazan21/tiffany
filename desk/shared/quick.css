@@ -257,7 +257,7 @@ body.qopen3d #tip3d{visibility:hidden}
    and the notifications' list sit on panes of twice the window's tint, every edge is drawn twice (light inside, a dark hairline outside)
    and the words carry a tight dark contour, so it all reads over a white page as over a night sky. What carries no motif (AutoPlay's
    question, a notification popping up) is the same glass at the panes' tint, so its words read on their own over anything */
-html body .glass3d{--text:#fff;--soft:#f1f4f9;--dim:#dfe4ee;--gx-win:rgba(12,16,26,.24);--gx-pane:rgba(12,16,26,.48);--gx-pill:rgba(12,16,26,.68);--gx-rim:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.24);
+html body .glass3d{--text:#fff;--soft:#f1f4f9;--dim:#dfe4ee;--gx-win:rgba(12,16,26,min(.92,calc(.24*var(--glass-k,1))));--gx-pane:rgba(12,16,26,min(.92,calc(.48*var(--glass-k,1))));--gx-pill:rgba(12,16,26,min(.92,calc(.68*var(--glass-k,1))));--gx-rim:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.24);
   background:var(--gx-pane)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 0 .6px rgba(0,0,0,.95),0 0 1.6px rgba(0,0,0,.9),0 1px 2.5px rgba(0,0,0,.75),0 0 7px rgba(0,0,0,.42);
   box-shadow:var(--gx-rim),0 0 24px -8px color-mix(in srgb,var(--q3) 45%,transparent),0 16px 40px -10px rgba(0,0,0,.5)}
 html body .glass3d.gx{background:var(--gx-win)!important}
@@ -268,8 +268,8 @@ html body .glass3d.gx{background:var(--gx-win)!important}
 .glass3d.gx .qrow:not(.note){padding:3px 8px 3px 3px;border-radius:999px;background:var(--gx-pane);box-shadow:var(--gx-rim)}
 .glass3d.gx :is(.qicon:not(.still),.qback,.btn:not(.main),.btn.qchip:not([aria-pressed=true]):not(.on)){background:var(--gx-pill);border-color:transparent;box-shadow:var(--gx-rim)}
 .glass3d.gx :is(.qicon:not(.still),.qback,.btn:not(.main)):hover{background:color-mix(in srgb,var(--gx-pill),#fff 12%)}
-.glass3d.gx .qswitch:not([aria-checked=true]){background:rgba(12,16,26,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 0 0 1px rgba(0,0,0,.3)}
-.glass3d.gx input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,color-mix(in srgb,var(--q3) 92%,#fff) var(--vs,var(--v)),rgba(12,16,26,.72) var(--vs,var(--v)));box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.35)}
+.glass3d.gx .qswitch:not([aria-checked=true]){background:rgba(12,16,26,min(.92,calc(.7*var(--glass-k,1))));box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),0 0 0 1px rgba(0,0,0,.3)}
+.glass3d.gx input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,color-mix(in srgb,var(--q3) 92%,#fff) var(--vs,var(--v)),rgba(12,16,26,min(.92,calc(.72*var(--glass-k,1)))) var(--vs,var(--v)));box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 1px rgba(0,0,0,.35)}
 .glass3d.gx .qfoot,:is(#cal3d,.cal3dx).gx :is(.chead,.cup){border-color:rgba(255,255,255,.16);box-shadow:0 1px 0 rgba(0,0,0,.2)}
 .glass3d.gx .qnet.open{background:var(--gx-pane);box-shadow:var(--gx-rim)}
 .glass3d.gx .qnets{background:var(--gx-pane);border-radius:18px;box-shadow:var(--gx-rim);margin:0;padding:4px}
@@ -278,4 +278,4 @@ html body .glass3d.gx{background:var(--gx-win)!important}
 :is(#cal3d,.cal3dx).gx :is(.cday,.cdg).today{text-shadow:none;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 :is(#cal3d,.cal3dx).gx .cup{padding:10px 6px 6px;border-radius:18px;background:var(--gx-pane);box-shadow:var(--gx-rim);border-top:0;margin-top:12px}
 .glass3d.gx .btn.main{text-shadow:none}
-html body :is(#qs3d,#cal3d).glass3d{--gx-win:rgba(8,11,18,.56);--gx-pane:rgba(8,11,18,.66);--gx-pill:rgba(8,11,18,.78)} /* quick settings and the calendar, darker glass (asked for): the motif still shows, the words read over anything */
+html body :is(#qs3d,#cal3d).glass3d{--gx-win:rgba(8,11,18,min(.92,calc(.56*var(--glass-k,1))));--gx-pane:rgba(8,11,18,min(.92,calc(.66*var(--glass-k,1))));--gx-pill:rgba(8,11,18,min(.92,calc(.78*var(--glass-k,1))))} /* quick settings and the calendar, darker glass (asked for): the motif still shows, the words read over anything */

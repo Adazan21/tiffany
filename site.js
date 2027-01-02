@@ -4,6 +4,7 @@ import { world } from './engine/world.js'
 import { cells } from './engine/font.js'
 import { butterfly } from './butterfly.js'
 import { roadmap, suggest, CORE_X, CORE_SC } from './road.js'
+import { inside } from './inside.js'
 
 const $ = s => document.querySelector(s), canvas = $('#scene'), body = document.body
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -80,9 +81,11 @@ const quick = () => { const c = navigator.connection; return !c || !c.saveData &
 const tier = (async () => { const av1 = document.createElement('video').canPlayType(AV1) !== '', k4 = av1 && await smooth(3840, 2160, 9e6), k2 = av1 && await smooth(2560, 1440, 5.5e6); return { clip: k4 ? '' : '-h264', k4: k4 && quick(), k2 } })()
 const FILMS = { '4K': 'film-2160.mp4', '1440p': 'film-1440.mp4', '1440p ': 'film-1440-h264.mp4' }
 let pick = 'Auto'; try { pick = localStorage.getItem('ws-q') || 'Auto' } catch {}
-async function film(v, q) { /* one trailer for now: the 1080p cut with the Win.lumen name (the 4K and 1440p files still show the old name) */
-  const at = v.currentTime || 0, playing = !v.paused; v.src = 'media/trailer-1080.mp4'; v.dataset.q = '1080p'; if (at) v.currentTime = at; if (playing || !at) v.play().catch(() => {})
-  q.textContent = '1080p'; q.hidden = true
+async function film(v, q) {
+  const t = await tier, best = t.k4 ? '4K' : t.k2 ? '1440p' : '1440p ', want = pick === 'Auto' ? best : pick === '4K' && t.k2 ? '4K' : t.k2 ? '1440p' : '1440p '
+  const at = v.currentTime || 0, playing = !v.paused; v.src = 'media/' + FILMS[want]; v.dataset.q = want; if (at) v.currentTime = at; if (playing || !at) v.play().catch(() => {})
+  q.textContent = (pick === 'Auto' ? 'Auto · ' : '') + want.trim(); q.hidden = false
+  let stalls = 0; v.onwaiting = () => { if (v.dataset.q === '4K' && pick === 'Auto' && ++stalls >= 2 && v.currentTime > 1) { pick = 'Auto'; t.k4 = false; film(v, q) } } /* stalls twice: one step down, same moment */
 }
 tier.then(t => document.querySelectorAll('.pv video[data-v]').forEach(v => { v.src = `media/${v.dataset.v}${t.clip}.mp4`; v.preload = 'metadata' }))
 
@@ -123,6 +126,7 @@ function show(id) {
   for (const f of b.querySelectorAll('iframe[data-src]')) f.src = f.dataset.src; fit()
   const v = b.querySelector('#film'), q = b.querySelector('.filmbox .q'); if (v) { film(v, q); q.onclick = () => { pick = { Auto: '4K', '4K': '1440p', '1440p': 'Auto' }[pick] ?? 'Auto'; try { localStorage.setItem('ws-q', pick) } catch {} film(v, q) } }
   if (id === 'does') features(b)
+  if (id === 'inside') window.__inside = inside(b, { calm }) /* every part live on its own stage (inside.js) */
   $('#panel').hidden = false; body.classList.add('open'); body.classList.remove('hovering'); document.querySelectorAll('.spot').forEach(s => s.classList.remove('on'))
   history.replaceState(null, '', '#' + id); $('#back').focus({ preventScroll: true })
 }
@@ -157,6 +161,7 @@ addEventListener('resize', () => { fit(); if (!RM) return; RM.resized(performanc
 // the suggestion box at the end of the road map: it opens a GitHub issue in a new tab, nothing is sent from here
 document.addEventListener('submit', e => { const f = e.target.closest?.('form.suggest'); if (f) { e.preventDefault(); suggest(f) } })
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.matches?.('form.suggest textarea')) { e.preventDefault(); suggest(e.target.form) } })
+const ph = document.querySelector('#phone .pinside'); if (ph) window.__inside = inside(ph, { calm }) /* the phone's column has the same live stages */
 if (location.hash.length > 1) show(location.hash.slice(1))
 
 // the bar: Tiffany answers questions about Win.lumen, here on the page

@@ -5,7 +5,7 @@
 // range, the Bluetooth devices, the speakers, the power modes); "All settings" opens it whole.
 //   - a tile switched lights at once (the core's answer follows) and gives a small springy thump; Less motion: it only lights.
 //   - a slider under the hand is never redrawn from a reading that arrives mid-drag.
-import { el } from './link.js'
+import { el, engine } from './link.js'
 import { calm, go as spring } from './motion.js'
 import { glyph } from './island-face.js'
 
@@ -36,7 +36,7 @@ const TILE = 56, GAP = 6, ROW = 38
 // ctx: { resized(), shut(), showing(): this tab is the one open }
 export function quickTab(ctx) {
   const api = () => window.__quick?.island
-  let node = null, held = null, heard = null, tiles = 0, rows = 0
+  let node = null, held = null, lastLet = null, heard = null, tiles = 0, rows = 0
 
   function tab() {
     if (!heard && api()) heard = api().hear(() => { if (ctx.showing() && node?.isConnected) paint() })
@@ -61,15 +61,27 @@ export function quickTab(ctx) {
   }
   // ---- a slider: the island's own range, its fill following the hand; at most about ten requests a second while dragging
   function slider(k, label, value, send) {
-    const v = held?.k === k ? held.v : pct(value)
+    const v = held?.k === k ? held.v : lastLet?.k === k && Date.now() < lastLet.until ? lastLet.v : pct(value) /* just let go: where the hand left it until the reading catches up */
     const r = el('input', { type: 'range', min: '0', max: '100', step: '1', value: String(v), 'data-k': k, 'aria-label': label, style: `--f:${v}%` })
     const num = el('span', { class: 'tqn' }, String(v))
     let t = 0, last = v
     const go = () => { t = 0; const n = +r.value; if (n !== last) { last = n; send(n) } }
     r.addEventListener('pointerdown', () => { held = { k, v: +r.value } })
     r.addEventListener('input', () => { r.style.setProperty('--f', r.value + '%'); num.textContent = r.value; held = { k, v: +r.value }; if (!t) t = setTimeout(go, 90) })
-    r.addEventListener('change', () => { clearTimeout(t); go(); held = null; setTimeout(() => { if (!held && node?.isConnected) paint() }, 250) })
+    r.addEventListener('change', () => { clearTimeout(t); go(); held = null; lastLet = { k, v: +r.value, until: Date.now() + 1500 }; setTimeout(() => { if (!held && node?.isConnected) paint() }, 250) })
     return [r, num]
+  }
+
+  /* Glass tint: 0% clear to 200% twice as dark (prefs.glassTint 0..2, --glass-k on every page); previews here at once, saved on release */
+  function glassRow() {
+    const W = window.__ws, k = () => { const v = +W?.prefs?.glassTint; return W?.prefs?.glassTint == null || !Number.isFinite(v) ? 1 : Math.min(2, Math.max(0, v)) }
+    const v = held?.k === 'glass' ? held.v : Math.round(k() * 50)
+    const r = el('input', { type: 'range', min: '0', max: '100', step: '1', value: String(v), 'data-k': 'glass', 'aria-label': 'Glass tint', style: '--f:' + v + '%' })
+    const num = el('span', { class: 'tqn' }, v * 2 + '%'), set = n => document.documentElement.style.setProperty('--glass-k', String(n / 50))
+    r.addEventListener('pointerdown', () => { held = { k: 'glass', v: +r.value } })
+    r.addEventListener('input', () => { r.style.setProperty('--f', r.value + '%'); num.textContent = r.value * 2 + '%'; held = { k: 'glass', v: +r.value }; set(+r.value) })
+    r.addEventListener('change', () => { const t = +r.value / 50; if (W) W.prefs = { ...(W.prefs ?? {}), glassTint: t }; set(+r.value); engine({ t: 'prefs', prefs: { glassTint: t } }); held = null })
+    return el('div', { class: 'tqrow st' }, el('span', { class: 'tbtn still', title: 'Glass tint' }, glyph(QG.sun)), r, num, el('span', { class: 'tqtag' }, 'Glass tint'))
   }
 
   function paint(first) {
@@ -100,6 +112,7 @@ export function quickTab(ctx) {
         el('button', { class: 'tqout', type: 'button', 'data-k': 'out', title: 'Plays on ' + (out.name || 'Speakers') + ': choose', onclick: e => { e.stopPropagation(); panel('out') } }, glyph(QG.phones), el('span', {}, out.name || 'Speakers'), glyph(QG.next))))
     }
     for (const x of br.filter(x => x.supported && x.value != null)) R.push(el('div', { class: 'tqrow st' }, el('span', { class: 'tbtn still' }, glyph(QG.sun)), ...slider('br:' + x.id, 'Brightness of ' + (x.name || 'this screen'), x.value, v => A.brightness(x.id, v)), el('span', { class: 'tqtag', title: x.name || '' }, x.name || 'Brightness')))
+    R.push(glassRow()) /* the glass's tint, the same setting as Settings > Look > Glass (asked for here too: the bar holding Settings' key is often hidden) */
     const foot = el('div', { class: 'tqfoot st' },
       el('small', {}, Q.test ? 'Test copy: nothing is really changed' : ''),
       el('button', { class: 'tqall', type: 'button', 'data-k': 'all', onclick: e => { e.stopPropagation(); panel('main') } }, 'All settings', glyph(QG.next)))

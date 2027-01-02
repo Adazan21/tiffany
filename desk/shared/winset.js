@@ -30,7 +30,7 @@ const PAGES = [
   ['update', 'Windows Update', 'Updates, restarts, pausing'], ['storage', 'Storage', 'What fills your drives'], ['time', 'Time and language', 'Time zone, clock, keyboards'], LEFT_PAGES[1] /* Keyboards */,
   ['input', 'Mouse and keyboard', 'Pointer speed, scrolling, typing'], ['account', 'Accounts', 'Your account and password'], ['privacy', 'Privacy', 'Camera, microphone, location'],
   ...SYS_PAGES /* Get apps, Windows Security, Backup: winset-sys.js */,
-  ['desk', 'Workstation', 'Look, chats, voice, this desktop'] /* Workstation's own, after all of Windows' pages */,
+  ['desk', 'Win.lumen', 'Look, chats, voice, this desktop'] /* Workstation's own, after all of Windows' pages */,
 ]
 const TURN = [[0, 'Landscape'], [90, 'Portrait'], [180, 'Landscape (flipped)'], [270, 'Portrait (flipped)']]
 const TOPO = [['extend', 'Extend', 'One big desktop across them'], ['clone', 'Duplicate', 'The same on every screen'], ['internal', 'Only screen 1', 'The others go dark'], ['external', 'Only screen 2', 'Screen 1 goes dark']]
@@ -206,7 +206,7 @@ export function winSettings({ root, page = 'display', close, extra = {} }) {
     const W = d.wallpaper ?? {}, scr = W.screens ?? [], out = []
     const cur = scr.find(s => picFor === 'all' ? s.main : s.id === picFor) ?? scr[0], thumb = (D.pictures ?? []).find(p => p.path === cur?.picture)?.thumb
     out.push(el('div', { class: 'ws-preview' }, el('div', { class: 'ws-pic', style: thumb ? `background-image:url("${thumb}")` : '' }, thumb ? '' : el('small', {}, cur?.picture ? 'No small copy of this picture' : 'No picture')),
-      el('div', {}, el('b', {}, 'Desktop picture'), el('small', {}, cur?.picture ? cur.picture.split(/[\\/]/).pop() : 'None'), say('Workstation\'s own scene is drawn in front of Windows\' picture; your Workstation backgrounds are in Settings, Look. This is the picture Windows and its apps use.'))))
+      el('div', {}, el('b', {}, 'Desktop picture'), el('small', {}, cur?.picture ? cur.picture.split(/[\\/]/).pop() : 'None'), say('Win.lumen\'s own scene is drawn in front of Windows\' picture; your Win.lumen backgrounds are in Settings, Look. This is the picture Windows and its apps use.'))))
     if (scr.length > 1) out.push(row('For which screen', 'One picture for all of them, or a different one on each.', ...[['all', 'All screens'], ...scr.map((s, i) => [s.id, 'Screen ' + (i + 1)])].map(([id, t]) => btn(t, () => { picFor = id; draw() }, picFor === id, { 'aria-pressed': picFor === id, 'data-k': 'for:' + id }))))
     out.push(el('div', { class: 'ws-pics' }, (D.pictures ?? []).map(p => el('button', { type: 'button', class: 'ws-thumb', title: p.name, 'aria-label': 'Use ' + p.name, 'aria-pressed': p.path === cur?.picture, 'data-k': 'pic:' + p.name, style: p.thumb ? `background-image:url("${p.thumb}")` : '', onclick: () => change('win.look.set', { picture: p.path, screen: picFor }) })),
       el('button', { type: 'button', class: 'ws-thumb ws-browse', 'data-k': 'browse', onclick: async () => { const r = await ask('win.look.browse', {}, 600000); if (r.ok && r.data?.path) { D.pictures = [{ path: r.data.path, name: r.data.path.split(/[\\/]/).pop(), thumb: r.data.thumb }, ...(D.pictures ?? [])]; change('win.look.set', { picture: r.data.path, screen: picFor }) } else if (r.data?.dry) toast('Test copy: nothing was changed.') } }, 'Browse…')))
@@ -247,7 +247,7 @@ export function winSettings({ root, page = 'display', close, extra = {} }) {
     if (!l.length) return [say('Nothing starts by itself when you sign in.')]
     return [say('These start by themselves when you sign in. Fewer means a quicker start. Switching one off only stops it starting; it stays installed.'),
       ...l.map(a => a.canSwitch ? flip(a.name, [a.publisher, a.where === 'you' ? 'for you' : 'for everyone on this PC'].filter(Boolean).join(' · '), a.on, on => change('win.startup.set', { app: a.id, on }), { 'data-k': 'st:' + a.id })
-        : row(a.name, a.ours ? 'Workstation itself: switch it in Workstation\'s Settings, System.' : 'Runs once, at the next sign-in.', el('small', { class: 'ws-size' }, a.on ? 'On' : 'Off')))]
+        : row(a.name, a.ours ? 'Win.lumen itself: switch it in Win.lumen\'s Settings, System.' : 'Runs once, at the next sign-in.', el('small', { class: 'ws-size' }, a.on ? 'On' : 'Off')))]
   }
 
   // ---- Default apps
@@ -282,7 +282,7 @@ export function winSettings({ root, page = 'display', close, extra = {} }) {
 
   // ---- the rest (Storage, Time and language, Mouse and keyboard, Accounts, Privacy): winset-more.js
   const BODY = { display, look, apps, startup, defaults, update, desk: () => { const S = window.__ws, set = S?.showSettings, shop = window.__widgets?.show /* only what this window can really open: Settings and the widgets live on the desktop's own page, not in a window of their own */
-    return [say('Workstation’s own settings: its look, your chats, Tiffany’s voice, and this desktop.'), el('div', { class: 'ws-tools' }, set ? btn('Open Workstation settings', () => { close?.(); set() }, true) : null, shop ? btn('Widgets', () => { close?.(); window.__widgets.show(true) }) : null),
+    return [say('Win.lumen’s own settings: its look, your chats, Tiffany’s voice, and this desktop.'), el('div', { class: 'ws-tools' }, set ? btn('Open Win.lumen settings', () => { close?.(); set() }, true) : null, shop ? btn('Widgets', () => { close?.(); window.__widgets.show(true) }) : null),
       ...islandSettings({ say, flip, choose, select, btn, row }, () => draw())] } }
   const more = morePages({ el, say, btn, row, flip, choose, select, change, ask, toast, plural, bytes, D, draw: () => draw(), load })
   for (const id of ['storage', 'time', 'input', 'account', 'privacy']) BODY[id] = more?.[id] ?? (() => [say('Coming soon.')])

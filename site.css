@@ -259,3 +259,34 @@ small.soon { background: rgba(245,180,74,.14); color: #ffc56a; box-shadow: inset
 
 @media (prefers-reduced-motion: reduce) { #pbody > *, #answer { animation: none } .btn, .cards article, #panel, .mark { transition-duration: .01s } }
 @media (max-width: 860px) { .mark { position: absolute } }
+/* What's inside: every part running live on its own stage (inside.js): tabs, the stage, its controls, a line of what to try, its card */
+.inside .itabs { display: flex; gap: 6px; margin: 4px 0 12px; padding: 2px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity }
+.inside .itabs::-webkit-scrollbar { display: none }
+.itab { flex: none; padding: 9px 14px; border: 0; border-radius: 999px; background: var(--gx-pill); box-shadow: var(--rim); color: var(--soft); font: 600 14px/1 var(--f-text); cursor: pointer; scroll-snap-align: start; text-shadow: var(--halo); transition: background .25s, color .25s, transform .55s var(--spring) }
+.itab:hover { color: var(--text); transform: translateY(-1px) }
+.itab.on { background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 55%), rgb(var(--tint)); color: #050a14; text-shadow: none }
+.itab:focus-visible { outline: 2px solid rgb(var(--tint)); outline-offset: 2px }
+.istage { position: relative; height: 320px; border-radius: 18px; overflow: hidden; overflow: clip; /* clip, not a scroller: the page inside is taller than the piece shown, and a focus or scrollIntoView must never scroll it out of place */ background: #000; box-shadow: var(--rim), inset 0 -60px 80px -40px rgba(var(--tint), .12); transition: height .7s var(--spring) }
+.istage::before { content: 'Starting the real part…'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 13px; transition: opacity .4s }
+.istage.live::before { opacity: 0 }
+.istage[data-why]::before { content: attr(data-why); z-index: 1; padding: 20px; text-align: center; background: #000; color: var(--soft) }
+.istage iframe { position: absolute; left: 0; top: 0; border: 0; background: #000; transform-origin: 0 0; opacity: 0; transition: opacity .5s }
+.istage.live iframe { opacity: 1 }
+.ictl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 12px 0 0 } .ictl[hidden] { display: none }
+.iseg { display: flex; flex-wrap: wrap; gap: 6px }
+.btn.small { padding: 8px 13px; border-radius: 10px; font-size: 13.5px }
+.btn.small.on { background: rgba(var(--tint), .26); box-shadow: var(--rim), inset 0 0 0 1px rgba(var(--tint), .75) }
+.itint { display: inline-flex; align-items: center; gap: 10px; color: var(--soft); font-size: 14px } .itint b { min-width: 40px; color: var(--text); font-weight: 600 }
+.itint input { width: 170px; accent-color: rgb(var(--tint)) }
+.inside .hint { margin: 10px 0 12px; color: var(--soft); font-size: 14px }
+.inside:not(.tabbed) .istage, .inside:not(.tabbed) .itabs { display: none }
+.ifeats { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px }
+.inside.tabbed .ifeats { display: block }
+.ifeats article { padding: 16px 18px; border-radius: 16px; background: var(--gx-pane); box-shadow: var(--rim) }
+.inside.tabbed .ifeats article:not([hidden]) { animation: land .5s var(--squash) }
+.ifeats h3 { margin: 0 0 6px !important; font-size: 16px !important } .ifeats p { margin: 0; color: var(--soft); font-size: 14.5px }
+#phone .inside .istage { border-radius: 16px } #phone .inside .hint { font-size: 13.5px }
+@media (prefers-reduced-motion: reduce) { .inside .ifeats article { animation: none !important } .istage { transition: none } }
+/* the glass over the scene is denser where the parts run, and on narrow screens, where the panel lies right over the core: nothing behind reads through */
+#panel[data-id="inside"] { background: rgba(6,8,14,.84) }
+@media (max-width: 860px) { #panel { background: rgba(6,8,14,.92) } }

@@ -199,7 +199,7 @@ export function sysPages(t) {
     return out
   }
   async function restorePoint() {
-    if (!await sure({ title: 'Create a restore point?', text: 'Windows saves how its own files and settings are now, as "Made in Workstation". It asks for your permission first, and makes at most one a day.', ok: 'Create', no: 'Not now' })) return
+    if (!await sure({ title: 'Create a restore point?', text: 'Windows saves how its own files and settings are now, as "Made in Win.lumen". It asks for your permission first, and makes at most one a day.', ok: 'Create', no: 'Not now' })) return
     const r = await ask('backup.restorepoint', {}, 900000)
     if (dry(r, 'made')) toast(r.data?.made ? 'Restore point made.' : r.data?.why || 'Windows didn\'t make one.')
     load('backup')

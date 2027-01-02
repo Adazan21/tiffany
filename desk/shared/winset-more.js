@@ -53,7 +53,7 @@ export function morePages(t) {
       row('Wait before a key repeats', 'Holding a key down types it again after this long.', select('Wait before a key repeats', DELAY, d.repeatDelay, v => change('win.input.set', { repeatDelay: +v }))),
       row('How fast it repeats', 'From slow (0) to fast (31). Windows starts at 31.', select('How fast a key repeats', Array.from({ length: 32 }, (_, i) => [i, String(i)]), d.repeatRate, v => change('win.input.set', { repeatRate: +v }))),
       /* Alt+Tab: Workstation's own switcher (live pictures of every window, Win+Tab to find one by typing) or Windows' plain one (src/shell/Switcher.cs) */
-      ...(d.switcher?.altTab ? [row('Alt+Tab', d.switcher.altTab === 'windows' ? 'Windows\' own. Without Windows\' desktop (Explorer), Windows shows no switcher at all: Alt+Tab is simply left to your apps.' : 'Workstation\'s switcher: live pictures of every window. Hold Alt and tap Tab; Win+Tab keeps it open and finds a window as you type.', select('Alt+Tab', [['ours', 'Workstation\'s switcher'], ['windows', 'Windows\' own']], d.switcher.altTab, v => change('switcher.set', { altTab: v })))] : [])]
+      ...(d.switcher?.altTab ? [row('Alt+Tab', d.switcher.altTab === 'windows' ? 'Windows\' own. Without Windows\' desktop (Explorer), Windows shows no switcher at all: Alt+Tab is simply left to your apps.' : 'Win.lumen\'s switcher: live pictures of every window. Hold Alt and tap Tab; Win+Tab keeps it open and finds a window as you type.', select('Alt+Tab', [['ours', 'Win.lumen\'s switcher'], ['windows', 'Windows\' own']], d.switcher.altTab, v => change('switcher.set', { altTab: v })))] : [])]
   }
 
   function account(d) {

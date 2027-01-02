@@ -17,9 +17,34 @@
 #island .tbtn svg{width:15px;height:15px}#island .tbtn:hover{background:rgba(255,255,255,.12);color:#fff}#island .tbtn:active{scale:.88;transition-duration:.08s}
 #island .tbtn.main{width:44px;height:44px;background:rgba(255,255,255,.12);color:#fff}#island .tbtn.main svg{width:18px;height:18px}
 #island .tbtn.on{color:#ff8a8a}
+/* the Discord call: the first tab while you are in one (island-call.js) */
+#island .ttab[hidden]{display:none}#island .ttab[data-tab=call]{position:relative;color:#aab1ff}#island .ttab[data-tab=call].on{color:#fff;background:rgba(88,101,242,.34)}
+#island .ttab[data-tab=call].live::after{content:"";position:absolute;right:7px;top:6px;width:6px;height:6px;border-radius:50%;background:#3ba55d;box-shadow:0 0 0 2px #060608;animation:tlive 1.8s ease-in-out infinite}
+@keyframes tlive{50%{opacity:.45}}
+#island .tcall{display:flex;flex-direction:column;gap:12px;padding-top:2px}
+#island .khead{display:flex;align-items:center;gap:11px;height:32px}
+#island .kbadge{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:11px;background:#5865f2;color:#fff;box-shadow:0 4px 14px rgba(88,101,242,.45)}#island .kbadge svg{width:17px;height:17px}
+#island .ktx{display:flex;flex-direction:column;min-width:0;gap:2px}
+#island .ktx b{font:650 14px/1.2 "Segoe UI Variable Text","Segoe UI",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#island .ktx small{font:450 11.5px/1.2 "Segoe UI Variable Text","Segoe UI",sans-serif;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#island .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;align-items:start}
+#island .kwho{width:auto;padding:8px 4px 7px;border-radius:14px;background:rgba(255,255,255,.04);gap:4px;transition:background .2s}
+#island .kwho.talk{background:rgba(59,165,93,.12)}
+#island .kwho .cface.big{width:46px;height:46px}
+#island .kwho .cstate{min-height:13px;font:500 10.5px/1.2 "Segoe UI Variable Text","Segoe UI",sans-serif;color:var(--dim)}
+#island .kwho.talk .cstate{color:#57d38a}
+#island .kgrid .cmore{align-self:center;justify-self:center}
+#island .kbtns{display:flex;gap:6px;height:38px}
+#island .kbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;border:0;border-radius:13px;padding:0 8px;background:rgba(255,255,255,.09);color:#fff;font:600 12.5px/1 "Segoe UI Variable Text","Segoe UI",sans-serif;cursor:pointer;transition:background .18s,color .18s,scale .3s linear(0,.18,.5,.82,1.02,1.06,1.04,1.01,1,1)}
+#island .kbtn svg{flex:none;width:15px;height:15px}#island .kbtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#island .kbtn:hover{background:rgba(255,255,255,.16)}#island .kbtn:active{scale:.94;transition-duration:.08s}
+#island .kbtn.on{background:rgba(237,66,69,.22);color:#ff8a8d}
+#island .kbtn.kleave{background:rgba(237,66,69,.85)}#island .kbtn.kleave:hover{background:rgb(237,66,69)}
+#island .kbtn.kleave{flex:.85}#island .kbtn.kopen{flex:1.5;background:rgba(88,101,242,.3)}#island .kbtn.kopen:hover{background:rgba(88,101,242,.5)}
+@media (prefers-reduced-motion:reduce){#island .ttab[data-tab=call].live::after{animation:none}}
 /* music */
 #island .tmusic{display:flex;flex-direction:column;gap:12px;padding-top:4px}
-#island .tmusic.tidle{flex-direction:row;align-items:center;gap:14px}
+#island .tmusic .tidle{display:flex;align-items:center;gap:14px}
 /* volume for each app */
 #island .tmix{display:flex;flex-direction:column;gap:2px;overflow:hidden}
 #island .tmrow{display:grid;grid-template-columns:30px 118px 1fr;align-items:center;gap:10px;height:40px}

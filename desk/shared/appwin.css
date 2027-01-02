@@ -25,7 +25,7 @@ body.appwin .snipfit{max-width:calc(100vw - 24px);max-height:calc(100vh - 70px)}
    the same tint */
 #appglass{position:fixed;inset:0;z-index:0;pointer-events:none}
 body.appwin.app-art #approot{z-index:1}
-html.glass body.appwin:is(.app-art,.app-settings){background:rgba(12,16,26,.24)}
+html.glass body.appwin:is(.app-art,.app-settings){background:rgba(12,16,26,min(.92,calc(.24*var(--glass-k,1))))}
 body.appwin.app-art :is(.twin.solo,.snipview){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-body.glass.appwin.app-art #approot{--text:#fff;--soft:#f1f4f9;--dim:#dfe4ee;--gx-pane:rgba(12,16,26,.48);--gx-pill:rgba(12,16,26,.68);--gx-rim:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.24);
+body.glass.appwin.app-art #approot{--text:#fff;--soft:#f1f4f9;--dim:#dfe4ee;--gx-pane:rgba(12,16,26,min(.92,calc(.48*var(--glass-k,1))));--gx-pill:rgba(12,16,26,min(.92,calc(.68*var(--glass-k,1))));--gx-rim:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.24);
   text-shadow:0 0 .6px rgba(0,0,0,.95),0 0 1.6px rgba(0,0,0,.9),0 1px 2.5px rgba(0,0,0,.75),0 0 7px rgba(0,0,0,.42)}

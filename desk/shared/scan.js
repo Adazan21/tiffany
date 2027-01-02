@@ -11,7 +11,7 @@ export function actionsOf(x) {
   const ok = { t: 'pcscan.approve', id: x.id }, skip = { t: 'pcscan.skip', id: x.id }
   if (x.state === 'waiting') return [{ label: 'Approve', main: true, tip: 'Do this one now: ' + (x.action || x.title), msg: ok }, { label: 'Skip', tip: 'Leave it as it is', msg: skip }]
   if (x.state === 'failed') return [...(x.fix === 'none' || x.fix === 'look' ? [] : [{ label: 'Try again', main: true, tip: 'Run it once more', msg: ok }]), { label: 'Skip', tip: 'Leave it as it is', msg: skip }]
-  if (x.state === 'info') return x.fix === 'look' ? [{ label: 'Open Downloads', main: true, tip: 'Opens the folder. Nothing is deleted.', msg: { t: 'pcscan.open', id: x.id } }, { label: 'Got it', tip: 'Put it aside', msg: skip }] : x.fix === 'open-security' ? [{ label: 'Open Windows Security', main: true, tip: 'Opens Windows Security. Nothing is changed by Workstation.', msg: { t: 'pcscan.open', id: x.id } }, { label: 'Not now', tip: 'Put it aside', msg: skip }] : [{ label: 'Got it', tip: 'Put it aside', msg: skip }]
+  if (x.state === 'info') return x.fix === 'look' ? [{ label: 'Open Downloads', main: true, tip: 'Opens the folder. Nothing is deleted.', msg: { t: 'pcscan.open', id: x.id } }, { label: 'Got it', tip: 'Put it aside', msg: skip }] : x.fix === 'open-security' ? [{ label: 'Open Windows Security', main: true, tip: 'Opens Windows Security. Nothing is changed by Win.lumen.', msg: { t: 'pcscan.open', id: x.id } }, { label: 'Not now', tip: 'Put it aside', msg: skip }] : [{ label: 'Got it', tip: 'Put it aside', msg: skip }]
   if (x.state === 'skipped') return [{ label: 'Undo', tip: 'Bring it back', msg: { t: 'pcscan.unskip', id: x.id } }]
   return []
 }
@@ -74,7 +74,7 @@ export function pcScanView({ S, el, engine, on, open, close, changed }) {
     if (x.admin && ['waiting', 'failed'].includes(x.state)) n.append(el('small', { class: 'adm' }, 'Windows will ask for your OK as well.'))
     if (x.state === 'running') n.append(el('p', { class: 'psc-res run' }, 'Working on it…')); if (x.state === 'queued') n.append(el('p', { class: 'psc-res run' }, 'Next, once the one before is done.'))
     if (x.state === 'done') n.append(el('p', { class: 'psc-res ok' }, 'Done. ' + (x.text || ''))); if (x.state === 'failed') n.append(el('p', { class: 'psc-res bad' }, 'Did not work: ' + (x.why || 'no reason given.')))
-    const det = x.shows && el('details', { ontoggle: e => { if (e.target.open) { opened.add(x.id); shut.delete(x.id) } else { opened.delete(x.id); shut.add(x.id) } } }, el('summary', { title: 'The exact step Workstation runs if you approve' }, 'What it runs'), el('code', {}, x.shows)); if (det && (opened.has(x.id) || (x.fix === 'custom' && !shut.has(x.id)))) det.open = true /* asked for by you: its command is in sight */
+    const det = x.shows && el('details', { ontoggle: e => { if (e.target.open) { opened.add(x.id); shut.delete(x.id) } else { opened.delete(x.id); shut.add(x.id) } } }, el('summary', { title: 'The exact step Win.lumen runs if you approve' }, 'What it runs'), el('code', {}, x.shows)); if (det && (opened.has(x.id) || (x.fix === 'custom' && !shut.has(x.id)))) det.open = true /* asked for by you: its command is in sight */
     const acts = actionsOf(x); if (acts.length || det) n.append(el('div', { class: 'psc-acts' }, acts.map(bt), det || null)); return n
   }
   function draw() {

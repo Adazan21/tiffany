@@ -177,6 +177,7 @@ body.oled.rest #pill:not(:hover):not(.s-large){opacity:.45}
 #pill .qadd svg{grid-area:1/1;width:20px;height:20px;fill:currentColor;transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
 #pill .qadd .qok{opacity:0;transform:scale(.5)}
 #pill .srow.canq:hover .qadd,#pill .srow.canq:focus-visible .qadd,#pill .srow.qd .qadd{opacity:1;transform:none}
+#pill .qadd{pointer-events:none}#pill .srow.canq:hover .qadd,#pill .srow.canq:focus-within .qadd,#pill .srow.qd .qadd,#pill .srow.qing .qadd{pointer-events:auto} /* unseen, it takes no clicks: a tap there plays the row */
 #pill .srow.canq:hover .rdur,#pill .srow.canq:focus-visible .rdur,#pill .srow.qing .rdur,#pill .srow.qd .rdur{opacity:0}
 #pill .qadd:hover{color:#fff;background:rgba(255,255,255,.1);box-shadow:0 0 16px rgba(30,215,96,.3)}
 #pill .srow.qing .qadd{opacity:.5;transform:scale(.92)}

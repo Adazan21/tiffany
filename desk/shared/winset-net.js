@@ -382,7 +382,7 @@ export function netPages(t) {
   /* the battery's last day: an area of how full it was, green where it was charging, with the hour marks under it */
   function graph(h) {
     const now = Date.now() / 1000, W = 720, H = 120
-    if (h.length < 2) return say('The graph fills in as Workstation watches the battery: one reading a minute.')
+    if (h.length < 2) return say('The graph fills in as Win.lumen watches the battery: one reading a minute.')
     const x = s => ((s - (now - 86400)) / 86400 * W).toFixed(1), y = p => (H - p / 100 * (H - 8) - 4).toFixed(1)
     const line = h.map((r, i) => (i ? 'L' : 'M') + x(r[0]) + ' ' + y(r[1])).join(' ')
     const area = line + ` L${x(h.at(-1)[0])} ${H} L${x(h[0][0])} ${H} Z`

@@ -8,7 +8,7 @@ import { el, host, engine, on as hear, emit, clock, rest } from './link.js'
 import { feel, calm } from './motion.js'
 import { face as islandFace, glyph, G as GL } from './island-face.js' /* the notch hanging from the screen's top edge and the card it stretches into */
 import { glance } from './island-glance.js' /* what it opens into: a song, a message, the volume, the Wi-Fi, the player under the pointer */
-import { grab, squash, morph, carry } from './island-drag.js' /* pulling an item out of the notch, with weight */
+import { grab, squash, morph, carry, follow, settle, eatClick, docks } from './island-drag.js' /* pulling an item out of the notch, with weight */
 import { call as discordCall, bringDiscord } from './island-call.js' /* the Discord call: faces, who talks, who is muted (the Discord app's own connection) */
 import { tabs } from './island-tabs.js' /* the island opened: music, volume for each app, tasks, clipboard, shelf, apps */
 
@@ -18,7 +18,8 @@ export function island({ S }) {
   const keep = p => { S.prefs = { ...S.prefs, ...p }; engine({ t: 'prefs', prefs: p }); draw() }
   const on = () => !!S.prefs?.island
   const docked = () => Array.isArray(S.prefs?.pillDock) ? S.prefs.pillDock : []
-  const shown = () => Array.isArray(S.prefs?.islandShow) ? S.prefs.islandShow : ['spotify', 'discord', 'wifi', 'vol', 'time']
+  const shown = () => Array.isArray(S.prefs?.islandShow) ? S.prefs.islandShow : ['spotify', 'discord'] /* minimised: only the apps' logos; Wi-Fi, sound and the clock live in the opened island (asked for) */
+  let min2 = false; const tidy = () => { if (min2 || !S.prefs?.v || S.prefs.islandMin2) return; min2 = true; queueMicrotask(() => keep({ islandShow: shown().filter(x => !['wifi', 'vol', 'time'].includes(x)), islandMin2: true })) } /* once: Wi-Fi, sound and the clock leave the minimised notch (they can be put back in the island's settings) */
   const pinned = () => Array.isArray(S.prefs?.islandPin) ? S.prefs.islandPin : []
 
   const box = el('div', { id: 'island', role: 'region', 'aria-label': 'Island', hidden: true })
@@ -26,10 +27,23 @@ export function island({ S }) {
   const call = el('div', { id: 'discall', role: 'dialog', 'aria-label': 'Discord', hidden: true })
   document.body.append(box, disc, call)
   /* the hidden line (islandHidden): the notch shrinks to a thin line at the top edge until the pointer comes, or a card opens */
-  let peek = false, peekT = 0
-  const thin = () => { const t = !!S.prefs?.islandHidden && !peek && !F?.kind() && !dragChip; if (box.classList.contains('thin') !== t) box.classList.toggle('thin', t) }
-  box.addEventListener('pointerenter', () => { clearTimeout(peekT); if (!peek) { peek = true; thin() } })
-  box.addEventListener('pointerleave', () => { clearTimeout(peekT); peekT = setTimeout(() => { peek = false; thin() }, 700) })
+  /* the line over a maximised app (maxtop, from the core: src/shell/AppBar.cs): its tabs are under the notch, so the notch is a line they can be
+     clicked round, and it opens only once the pointer rests on it (REST ms, moving less than STILL px), never as the pointer passes to a tab */
+  let peek = false, peekT = 0, maxed = false, dev = null, restT = 0, rx = 0, ry = 0
+  const REST = 420, STILL = 14, lined = () => box.classList.contains('line')
+  const thin = () => {
+    const l = maxed && !peek && !F?.kind() && !dragChip && on(), t = l || (!!S.prefs?.islandHidden && !peek && !F?.kind() && !dragChip)
+    if (l && !lined()) box.style.setProperty('--lw', Math.round(Math.min(190, Math.max(96, (box.offsetWidth || 150) * .8))) + 'px') /* a bit narrower than the notch it was */
+    if (box.classList.contains('thin') !== t) box.classList.toggle('thin', t)
+    if (lined() !== l) box.classList.toggle('line', l)
+    const c = l && !!Cl?.on(); if (box.classList.contains('lcall') !== c) box.classList.toggle('lcall', c)
+  }
+  const rested = () => { restT = 0; if (!lined()) return; peek = true; thin(); Tb?.after() } /* rested on the line: the notch springs back, and opens as a hover on it does */
+  const still = e => { clearTimeout(restT); rx = e.clientX; ry = e.clientY; restT = setTimeout(rested, REST) }
+  box.addEventListener('pointerenter', e => { clearTimeout(peekT); if (lined()) { still(e); return } if (!peek) { peek = true; thin() } })
+  box.addEventListener('pointermove', e => { if (lined() && Math.hypot(e.clientX - rx, e.clientY - ry) > STILL) still(e) }) /* still moving (on its way to a tab): the wait starts again */
+  box.addEventListener('pointerleave', () => { clearTimeout(peekT); clearTimeout(restT); restT = 0; peekT = setTimeout(() => { peek = false; thin() }, 700) })
+  hear('shell.ev', m => { if (m.ev !== 'maxtop') return; const d = m.data ?? {}; if (d.device && dev && d.device !== dev) return; const v = !!d.on; if (v === maxed) return; maxed = v; if (v) peek = false; thin() }) /* the core's {t:'shell.ev', ev:'maxtop', data:{device, on}}: only this screen's */
   const F = islandFace(box, { changed: () => thin() }), row = el('div', { class: 'irow' })
   box.append(F.bg, row, F.view)
   /* Discord present (its app open, or in a call): it is in the notch, unless it is docked on the bar or switched off in the island's settings */
@@ -40,14 +54,14 @@ export function island({ S }) {
   const G = glance({ box, face: F, on, here, prefs: () => S.prefs, draw: () => draw(), hovered: () => !!Tb?.hovered(), panel: () => !!Tb?.open(), openTab: (t, k) => Tb?.show(t, k), after: () => Tb?.after(), media: () => Tb?.media() })
   const say = text => emit({ t: 'toast', text })
   Cl = discordCall({ box, face: F, on, say })
-  Cl.listen(() => { paintDisc(); if (on()) draw(); if (!call.hidden) showCall(Cl.on(), true) }) /* the card open: its faces change in place, no second entrance */
-  Tb = tabs({ box, face: F, glance: G, on, here, prefs: () => S.prefs, keep: p => keep(p), say: text => emit({ t: 'toast', text }), draw: () => draw(),
-    drag: (id, e, node, o) => grab(e, { node, box, face: F, lift: l => { dragChip = l ? id : null; o.lift(l) }, drop: (hit, ev, at) => { const ok = undock(id, hit, at); o.landed(); return ok } }) }) /* the opened island's Music tab and Discord button: handles for Spotify and Discord */
+  Cl.listen(() => { paintDisc(); thin(); if (on()) draw(); if (!call.hidden) showCall(Cl.on(), true) }) /* the card open: its faces change in place, no second entrance */
+  Tb = tabs({ box, face: F, glance: G, call: Cl, on, here, line: () => lined(), prefs: () => S.prefs, keep: p => keep(p), say: text => emit({ t: 'toast', text }), draw: () => draw(),
+    drag: (id, e, node, o) => grab(e, { node, box, face: F, lift: l => { dragChip = l ? id : null; o.lift(l) }, spots: () => spotsOf(id, false), drop: (hit, ev, at) => { const ok = undock(id, hit, at); o.landed(); return ok } }) }) /* the opened island's Music tab and Discord button: handles for Spotify and Discord */
 
   /* Discord inside the notch: its badge, with the unread count on it */
   const dseg = el('button', { class: 'idisc', type: 'button', 'data-id': 'discord', 'aria-label': 'Discord' }, el('span', { class: 'idbadge', 'aria-hidden': 'true' }, glyph(GL.discord), el('i')), el('small'))
-  dseg.addEventListener('pointerdown', e => grab(e, { node: dseg, box, face: F, lift: l => { dragChip = l ? 'discord' : null }, tap: () => tapDisc(), drop: (hit, ev, at) => undock('discord', hit, at) }))
-  G.nowNode().addEventListener('pointerdown', e => grab(e, { node: G.nowNode(), box, face: F, lift: l => { dragChip = l ? 'spotify' : null }, tap: () => G.tapSong(), drop: (hit, ev, at) => undock('spotify', hit, at) }))
+  dseg.addEventListener('pointerdown', e => grab(e, { node: dseg, box, face: F, lift: l => { dragChip = l ? 'discord' : null }, tap: () => tapDisc(), spots: () => spotsOf('discord', false), drop: (hit, ev, at) => undock('discord', hit, at) }))
+  G.nowNode().addEventListener('pointerdown', e => grab(e, { node: G.nowNode(), box, face: F, lift: l => { dragChip = l ? 'spotify' : null }, tap: () => G.tapSong(), spots: () => spotsOf('spotify', false), drop: (hit, ev, at) => undock('spotify', hit, at) }))
   /* Spotify or Discord pulled out of the notch: on the bar or the app pill it docks there; anywhere else it is its own pill again */
   function undock(id, hit, at) {
     dragChip = null
@@ -58,13 +72,23 @@ export function island({ S }) {
     keep({ pillDock: [...next], islandShow: shown().filter(x => x !== id), pillFree: free, ...(id === 'discord' ? { islandDiscordOff: true } : {}) }) /* off the island: a free pill where it was let go (or the bar, or its place beside it); Discord stays out of the notch until it is put back */
     placePills(); window.__pill?.place?.()
     requestAnimationFrame(() => requestAnimationFrame(() => real?.classList.remove('landing')))
-    if (bar || spot) return true
-    return (id === 'spotify' ? real?.querySelector('.pcard') : real) || true
+    const to = id === 'spotify' ? real?.querySelector('.pcard') : real, seen = !!to && !real.hidden && !real.classList.contains('gone') && !!to.getBoundingClientRect().width
+    return seen ? to : true /* the copy glides into the real one where it now is (beside the bar, on it, or where it was let go), with a squash */
+  }
+  /* the places a carried pill can go, lit while it is carried (island-drag.js docks): its slot in the notch, its place beside the bar, the bar */
+  function spotsOf(id, isle) {
+    const L = []
+    if (isle && on() && !box.hidden) { const b = F.bg.getBoundingClientRect(); L.push({ l: b.left, t: b.top, w: b.width, h: b.height, r: Math.min(22, b.height / 2), kind: 'island' }) }
+    const p = id === 'spotify' ? window.__pill?.spot?.() : discSpot(), w = id === 'spotify' ? 268 : (disc.offsetWidth || 118), h = id === 'spotify' ? 50 : 46
+    if (p) L.push({ l: p.x - w / 2, t: p.y - h / 2, w, h, r: h / 2, kind: 'spot', x: p.x, y: p.y })
+    const k = document.getElementById('shelf3d'), kb = k && !document.body.classList.contains('full3d') && getComputedStyle(k).visibility !== 'hidden' ? k.getBoundingClientRect() : null
+    if (kb?.width) L.push({ l: kb.left, t: kb.top, w: kb.width, h: kb.height, r: parseFloat(getComputedStyle(k).borderTopLeftRadius) || 22, kind: 'bar' })
+    return L
   }
   const pillOf = id => id === 'spotify' ? document.getElementById('pill') : disc
   const share = c => ({ x: +(c.x / innerWidth).toFixed(5), y: +(c.y / innerHeight).toFixed(5) }) /* a free pill's centre, as a share of the screen */
   /* let go this close to its place beside the bar, it snaps back to it */
-  const near = (id, c) => { const p = id === 'spotify' ? window.__pill?.spot?.() : discSpot(); return !!p && Math.hypot(c.x - p.x, c.y - p.y) < 72 }
+  const near = (id, c) => { const p = id === 'spotify' ? window.__pill?.spot?.() : discSpot(); return !!p && Math.hypot(c.x - p.x, c.y - p.y) < 96 }
   /* Discord in the notch: in a call, the call card; otherwise the Discord app comes forward (or starts) */
   function tapDisc() {
     if (Cl.on()) { if (F.kind() === 'call') F.show(null); else { Tb?.shut(); Cl.open() } return }
@@ -100,7 +124,7 @@ export function island({ S }) {
     askQuick()
     const now = G.now(), bits = []
     if (here('discord')) bits.push(dseg)
-    for (const id of shown()) if (id !== 'spotify' && id !== 'discord') bits.push(chip(id))
+    tidy(); for (const id of shown()) if (id !== 'spotify' && id !== 'discord') bits.push(chip(id))
     bits.push(el('button', { class: 'isw', type: 'button', title: 'Put the island away', 'aria-label': 'Put the island away', onclick: () => keep({ island: false }) }, '×'))
     for (const c of [...row.children]) if (c !== now && c !== dseg) c.remove() /* the song and Discord stay where they are (moving the song would start its little bars again) */
     if (!here('discord')) dseg.remove()
@@ -226,31 +250,40 @@ export function island({ S }) {
 
   function dragPill(node, id) {
     node.addEventListener('pointerdown', e => {
+      if (e.button === 0) settle() /* a drag whose release never came ends first, so this one starts from where the pill really is */
       const free = node.classList.contains('free')
       if (e.button !== 0 || !(on() || free) || e.target.closest?.('input,button:not(#discordpill),[role=slider],.seek') || node.classList.contains('s-large')) return /* with the island on (a drop there means something) or a free pill (it moves), and never from the player's own controls */
       const x0 = e.clientX, y0 = e.clientY, card = id === 'spotify' ? node.querySelector('.pcard') : node
       if (!card) return
       const m = new DOMMatrix(getComputedStyle(node).transform), bx = id === 'spotify' ? m.m41 : parseFloat(node.style.left) || 0, by = id === 'spotify' ? m.m42 : parseFloat(node.style.top) || 0
-      let moved = false, C = null, dx = 0, dy = 0
+      for (const a of card.getAnimations()) if (!(a instanceof CSSTransition || a instanceof CSSAnimation)) a.cancel() /* taken again mid-landing: the squash or glide stops where it is, upright */
+      let moved = false, C = null, D = null, dx = 0, dy = 0
+      const still = calm(), r0 = card.getBoundingClientRect()
+      /* its resting centre for a given offset: Spotify's resting shape (268 by 50, pill.js SMALL), from the corner it grows from, so whatever its size now it stays put */
+      const mid = (x, y) => id === 'spotify' ? { x: bx + x - 134, y: by + y } : { x: r0.left + r0.width / 2 + x, y: r0.top + r0.height / 2 + y }
       /* exactly under the hand, held where it was grabbed, leaning with the hand's speed (island-drag.js carry) */
       const put = (x, y) => { dx = x; dy = y; if (id === 'spotify') node.style.transform = `translate3d(${bx + x}px,${by + y}px,0)`; else { node.style.left = bx + x + 'px'; node.style.top = by + y + 'px' } }
       const mv = ev => {
         if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return
-        if (!moved) { moved = true; node.classList.add('dragging'); C = carry(card, x0, y0, put); window.__barwin?.now?.() } /* carried: the whole screen is the window's, so the hand is heard anywhere (barwin.js zone) */
-        C.to(ev.clientX, ev.clientY)
+        if (!moved) { moved = true; node.classList.add('dragging'); C = carry(card, x0, y0, put); D = docks(spotsOf(id, true)); window.__barwin?.now?.() } /* carried: the whole screen is the window's, so the hand is heard anywhere (barwin.js zone); where it can go lights up */
+        /* near a place it can go, it is drawn a little towards it (not with Less motion) */
+        const c = mid(ev.clientX - x0, ev.clientY - y0), h = D.near(c.x, c.y), f = still || !h || h.dist === 0 ? 0 : .35 * h.k * h.k
+        C.to(ev.clientX + (h ? (h.nx - c.x) * f : 0), ev.clientY + (h ? (h.ny - c.y) * f : 0))
       }
       const up = ev => {
-        removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true)
         if (!moved) return
-        C.to(ev.clientX, ev.clientY); C.up()
+        C.to(ev.clientX, ev.clientY); C.up(); D.off(); eatClick()
         const hit = document.elementsFromPoint(ev.clientX, ev.clientY).find(n => n !== node && !node.contains(n))
-        const c = id === 'spotify' ? { x: bx + dx - 134, y: by + dy } /* Spotify: its resting shape's centre (268 by 50, pill.js SMALL), from the corner it grows from, so whatever its size now it stays put */ : { x: C.r0.left + C.r0.width / 2 + dx, y: C.r0.top + C.r0.height / 2 + dy }
+        const c = mid(dx, dy), was = card.getBoundingClientRect(), at = { x: was.left + was.width / 2, y: was.top + was.height / 2, w: was.width, h: was.height }
+        const kb = document.getElementById('shelf3d')?.getBoundingClientRect(), by2 = (r, p) => !!r?.width && ev.clientX > r.left - p && ev.clientX < r.right + p && ev.clientY > r.top - p && ev.clientY < r.bottom + p
         const next = new Set(docked()), fr = { ...(S.prefs?.pillFree || {}) }; delete fr[id]
         node.classList.remove('dragging')
-        if (hit?.closest?.('#shelf3d, #ask, #bar')) {
+        const glide = () => { placePills(); window.__pill?.place?.(); morph(card, at) } /* into its place with a spring and a squash, from where it was let go */
+        if (hit?.closest?.('#shelf3d, #ask, #bar') || (!hit?.closest?.('#island') && by2(kb, 28))) {
           next.add(id)
-          keep({ pillDock: [...next], islandShow: shown().filter(x => x !== id), pillFree: fr })
-        } else if (hit?.closest?.('#island') && on()) {
+          node.classList.add('landing'); keep({ pillDock: [...next], islandShow: shown().filter(x => x !== id), pillFree: fr }); glide()
+          requestAnimationFrame(() => requestAnimationFrame(() => node.classList.remove('landing')))
+        } else if ((hit?.closest?.('#island') || by2(box.hidden ? null : F.bg.getBoundingClientRect(), 24)) && on()) {
           next.delete(id)
           const show = new Set(shown()); show.add(id)
           keep({ pillDock: [...next], islandShow: [...show], island: true, pillFree: fr, ...(id === 'discord' ? { islandDiscordOff: false } : {}) })
@@ -261,13 +294,11 @@ export function island({ S }) {
           node.classList.add('landing')
           keep({ pillDock: [...next], pillFree: fr })
           requestAnimationFrame(() => requestAnimationFrame(() => node.classList.remove('landing')))
-          if (!snap) squash(card)
+          if (snap) glide(); else squash(card)
         }
         placePills(); window.__pill?.place?.(); window.__barwin?.now?.()
       }
-      addEventListener('pointermove', mv, true)
-      addEventListener('pointerup', up, true)
-      addEventListener('pointercancel', up, true)
+      follow(e, mv, up)
     })
   }
 
@@ -280,8 +311,8 @@ export function island({ S }) {
   }
 
   hear('prefs.sync', m => { if (m.prefs && Object.keys(m.prefs).some(k => k === 'pillDock' || k === 'pillFree' || k.startsWith('island'))) { S.prefs = { ...S.prefs, ...m.prefs }; draw() } })
-  hear('shell', () => { shelfDrop(); draw(); paintDisc() })
+  hear('shell', m => { dev = m.device ?? dev; shelfDrop(); draw(); paintDisc() })
   hear('engine', m => { if (m.prefs) { S.prefs = { ...S.prefs, ...m.prefs }; draw() } })
   shelfDrop(); paintDisc(); draw()
-  window.__island = { why: () => ({ peek, kind: F.kind(), drag: dragChip, hovered: Tb.hovered(), open: Tb.open(), kept: Tb.kept(), thin: box.classList.contains('thin') }), call: Cl, tabs: Tb, takes: (n, d) => G.takes(n, d), draw, on, place: () => { watchBar(); placePills() }, reach: () => on() && !box.hidden ? F.reach() : null, face: F, glance: G }
+  window.__island = { why: () => ({ peek, kind: F.kind(), drag: dragChip, hovered: Tb.hovered(), open: Tb.open(), kept: Tb.kept(), thin: box.classList.contains('thin'), line: lined(), maxed }), call: Cl, tabs: Tb, takes: (n, d) => G.takes(n, d), notice: m => G.notice(m) /* the engine's own notices (app.js) */, draw, on, place: () => { watchBar(); placePills() }, reach: () => on() && !box.hidden ? F.reach() : null, face: F, glance: G }
 }

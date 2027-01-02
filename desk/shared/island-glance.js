@@ -52,8 +52,8 @@ export function glance(ctx) {
     if (!ctx.on()) return
     if (sticky && face.kind() === 'message' && v.kind !== 'message') return /* a song or the volume never push an alarm off */
     clearTimeout(timer); timer = 0
+    if (ctx.panel?.() && v.kind !== 'message') return /* the panel is open: it shows these itself (a volume card here would take the slider from under the hand) */
     face.show(v)
-    if (ctx.panel?.() && v.kind !== 'message') return /* the panel is open: it shows these itself */
     later(STAY[v.kind] ?? 4000)
   }
   function later(ms) { clearTimeout(timer); timer = setTimeout(() => { timer = 0; if (hovered() || held || sticky || box.querySelector('.gacts')?.contains(document.activeElement)) return; close() }, ms) } /* not while typing a reply */
@@ -80,10 +80,10 @@ export function glance(ctx) {
     const parts = [av(avatar || (rgbApp ? null : icon), name, badgeFor(n.app, icon), rgbApp),
       el('span', { class: 'gtx' }, el('b', { class: 'st' }, name), words && el('span', { class: 'st' }, words)),
       el('span', { class: 'gend st' }, el('small', {}, n.app || ''))]
-    const A = window.__notes?.actions?.(n, () => { if (showing === n.id && face.kind() === 'message') close() }) /* its own buttons (notes.js): pressed, the card goes */
+    const gone = () => { if (showing === n.id && face.kind() === 'message') close() }, A = n.own ? n.own(gone) : window.__notes?.actions?.(n, gone) /* its own buttons (notes.js, or the engine's notice): pressed, the card goes */
     const row = A && el('div', { class: 'gmrow' }, ...parts)
     const node = A ? el('div', { class: 'gcard gmsg gact' + (A.urgent ? ' urgent' : ''), role: A.urgent ? 'alertdialog' : 'group', 'aria-label': (n.app || 'An app') + ': ' + name }, row, A.node) : el('div', { class: 'gcard gmsg', role: 'button', tabindex: '0', title: 'Open' }, ...parts)
-    node.onclick = e => { if (e.target.closest?.('.gacts')) return; host({ t: 'shell.do', id: 'island-open', do: 'notes.open', note: n.id }); close() }
+    node.onclick = e => { if (e.target.closest?.('.gacts')) return; if (n.own) return close(); host({ t: 'shell.do', id: 'island-open', do: 'notes.open', note: n.id }); close() }
     const v = { kind: 'message', node, w: 470, h: 76, top: 0, glow: rgbApp }
     open(v); showing = n.id; sticky = !!A?.urgent
     if (A && face.kind() === 'message') { v.h = Math.ceil(row.offsetHeight + 12 + A.node.offsetHeight + 30); face.show(v); if (sticky) { clearTimeout(timer); timer = 0 } } /* as tall as its buttons need */
@@ -137,9 +137,9 @@ export function glance(ctx) {
     if (m.ev === 'note.removed') { wait = wait.filter(x => x.id !== d.note); return } /* read elsewhere: it no longer waits */
     if (m.ev !== 'quick.changed') return
     const s = d.sound?.output
-    if (s) { const k = Math.round(s.volume ?? 0) + (s.muted ? 'm' : ''); if (seen.vol != null && k !== seen.vol && ctx.on() && ctx.here('vol')) vol(s); seen.vol = k }
+    if (s) { const k = Math.round(s.volume ?? 0) + (s.muted ? 'm' : ''); if (seen.vol != null && k !== seen.vol && ctx.on()) vol(s) /* the volume card shows whether or not its logo is in the minimised notch */; seen.vol = k }
     const w = d.wifi
-    if (w) { const k = (w.on === false ? 'off' : w.state || '') + ':' + (w.ssid || ''); if (seen.wifi != null && k !== seen.wifi && ctx.on() && ctx.here('wifi')) wifi(w); seen.wifi = k }
+    if (w) { const k = (w.on === false ? 'off' : w.state || '') + ':' + (w.ssid || ''); if (seen.wifi != null && k !== seen.wifi && ctx.on()) wifi(w) /* the same for the network */; seen.wifi = k }
   })
   hear('shell.re', m => { if (m.id !== 'island-quick' || !m.ok || !m.data) return; const s = m.data.sound?.output, w = m.data.wifi; if (s) seen.vol = Math.round(s.volume ?? 0) + (s.muted ? 'm' : ''); if (w) seen.wifi = (w.on === false ? 'off' : w.state || '') + ':' + (w.ssid || '') })
 
@@ -152,5 +152,12 @@ export function glance(ctx) {
   const tapSong = () => { if (musicHere()) ctx.openTab?.('music', true); else engine({ t: 'spotify.start' }) }
   /* a card from another part */
   const card = v => open(v)
-  return { M, pos, card, takes: (n, d) => takes(n, d), waiting: () => wait.length, now: () => ctx.on() && ctx.here('spotify') ? now : null, nowNode: () => now, tapSong, paint: paintNow, hold, close: () => { clearTimeout(timer); wait = []; sticky = false; showing = null; if (face.kind()) face.show(null) } }
+  /* a notice from the desktop itself (Soloist's build expiring): a message card with its own buttons, each sending its engine word */
+  function notice(m) {
+    if (!ctx.on() || !m?.text) return false
+    const l = (m.buttons ?? []).filter(x => x?.label && /^[a-z][\w.]*$/.test(x.t ?? '')).slice(0, 2)
+    message({ id: 'w:' + (m.id || m.text), app: m.app || 'Win.lumen', title: m.title || m.app || 'Win.lumen', lines: [m.text], own: l.length ? done => ({ node: el('div', { class: 'gacts' }, el('div', { class: 'ntbtns' }, l.map(x => el('button', { class: 'btn main', type: 'button', onclick: e => { e.stopPropagation(); engine({ t: x.t }); done() } }, x.label)))), urgent: false }) : null })
+    return true
+  }
+  return { M, pos, card, notice, takes: (n, d) => takes(n, d), waiting: () => wait.length, now: () => ctx.on() && ctx.here('spotify') ? now : null, nowNode: () => now, tapSong, paint: paintNow, hold, close: () => { clearTimeout(timer); wait = []; sticky = false; showing = null; if (face.kind()) face.show(null) } }
 }

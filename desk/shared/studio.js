@@ -17,9 +17,9 @@ export function studio() {
 }
 
 /* the bar: what was typed, lower case. A hint that opens Workstation Engine (our Godot) (the project open now, else the newest, else a new one). exact: the whole phrase, so Enter picks it */
-const WAYS = ['godot', 'engine', 'workstation engine', 'game engine', 'make a game', 'make a video game', 'build a game']
+const WAYS = ['godot', 'engine', 'workstation engine', 'win.lumen engine', 'game engine', 'make a game', 'make a video game', 'build a game']
 export const studioHints = l => {
   l = String(l ?? '').trim(); if (l.length < 3) return []
   const hit = WAYS.find(w => w.startsWith(l) || l === w); if (!hit) return []
-  return [{ t: 'Workstation Engine', s: 'Build a game with Tiffany, live', i: '▶', exact: l === hit || l === 'godot' || l === 'engine', go: () => engine({ t: 'godot.open' }) }]
+  return [{ t: 'Win.lumen Engine', s: 'Build a game with Tiffany, live', i: '▶', exact: l === hit || l === 'godot' || l === 'engine', go: () => engine({ t: 'godot.open' }) }]
 }

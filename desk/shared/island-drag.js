@@ -13,10 +13,13 @@ const TEAR = 54 /* px the hand pulls before the item tears out of the notch */, 
 // node: the item in the notch. box: #island. face: island-face.js. tap(): a click. drop(hit, ev, at) where at is the lifted copy's centre and
 // size ({x, y, w, h}) → an element (the real one it became there: the copy morphs into it), true (it lands somewhere new; the copy fades),
 // false or nothing: it flies home.
-export function grab(e, { node, box, face, tap, drop, lift = () => { } }) {
+export function grab(e, { node, box, face, tap, drop, lift = () => { }, spots }) {
   if (e.button !== 0) return
+  settle() /* a drag whose release never came ends first, where the hand last had it */
   const x0 = e.clientX, y0 = e.clientY, r0 = node.getBoundingClientRect(), still = calm(), fx = (x0 - r0.left) / (r0.width || 1), fy = (y0 - r0.top) / (r0.height || 1) /* the grip: where on it the hand took it, as a share of its size */
-  let fold = null, phase = 'press', ghost = null, gw = r0.width, gh = r0.height, gx = fx * gw, gy = fy * gh, px = x0, py = y0, vx = 0, lastX = x0, lastT = performance.now(), home = false, lag = [0, 0]
+  let fold = null, phase = 'press', ghost = null, gw = r0.width, gh = r0.height, gx = fx * gw, gy = fy * gh, px = x0, py = y0, vx = 0, lastX = x0, lastT = performance.now(), home = false, lag = [0, 0], torn = false, D = null
+  /* #island.tearing (the whole screen the window's) is held by each drag that tore until its copy is gone: one still flying home never drops it under the next */
+  const untear = () => { if (!torn) return; torn = false; box.__tears = Math.max(0, (box.__tears || 1) - 1); if (!box.__tears) box.classList.remove('tearing') }
   const S = new Spring([r0.left, r0.top], 1100, 52)
   const paint = () => {
     if (!ghost) return
@@ -37,14 +40,14 @@ export function grab(e, { node, box, face, tap, drop, lift = () => { } }) {
       if (d < TEAR) { const k = 1 - d / TEAR * .45; node.style.transform = `translate(${dx * .42 * k}px,${dy * .42 * k}px)`; face.pull?.(Math.max(0, dy) * .32, dx * .12); return }
       tear()
     }
-    paint(); if (!still) run.go() /* drawn at once, under the hand: no frame of lag */
+    D?.near(px, py); paint(); if (!still) run.go() /* drawn at once, under the hand: no frame of lag */
   }
   function tear() {
     phase = 'free'
     const B = box.getBoundingClientRect(), nr = node.getBoundingClientRect(); gw = nr.width; gh = nr.height; gx = fx * gw; gy = fy * gh
     ghost = node.cloneNode(true); ghost.classList.add('ighost'); ghost.classList.remove('dragging'); ghost.removeAttribute('id'); ghost.setAttribute('aria-hidden', 'true')
     ghost.style.cssText = `position:absolute;left:0;top:0;width:${nr.width}px;height:${nr.height}px;margin:0;transform:translate3d(${nr.left - B.left}px,${nr.top - B.top}px,0)`
-    box.append(ghost); box.classList.add('tearing')
+    box.append(ghost); torn = true; box.__tears = (box.__tears || 0) + 1; box.classList.add('tearing'); D = spots ? docks(spots()) : null /* where it can go lights up */
     lag = still ? [0, 0] : [nr.left - (px - gx), nr.top - (py - gy)] /* the band's slack: taken up in a few frames, then it is exactly under the hand */
     node.style.transform = ''
     face.pull?.(0, 0, true) /* the notch snaps back */
@@ -57,10 +60,10 @@ export function grab(e, { node, box, face, tap, drop, lift = () => { } }) {
   }
   const whole = () => { fold?.cancel(); node.style.width = node.style.opacity = node.style.padding = node.style.margin = node.style.overflow = node.style.transform = '' }
   const up = ev => {
-    removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true)
-    node.classList.remove('dragging'); lift(false)
-    if (phase === 'press') { tap?.(ev); return }
-    if (phase === 'pull') { /* let go before it tore: the band pulls it home */ node.style.transform = ''; face.pull?.(0, 0, true); if (!still) { const e2 = ease(600, 18); node.animate([{ transform: `translate(${(px - x0) * .3}px,${(py - y0) * .3}px)` }, { transform: 'none' }], { duration: e2.duration, easing: e2.easing }) } box.classList.remove('tearing'); return }
+    node.classList.remove('dragging'); lift(false); D?.off()
+    if (phase === 'press') { if (ev.type === 'pointerup') tap?.(ev); return }
+    eatClick()
+    if (phase === 'pull') { /* let go before it tore: the band pulls it home */ node.style.transform = ''; face.pull?.(0, 0, true); if (!still) { const e2 = ease(600, 18); node.animate([{ transform: `translate(${(px - x0) * .3}px,${(py - y0) * .3}px)` }, { transform: 'none' }], { duration: e2.duration, easing: e2.easing }) } untear(); return }
     px = ev.clientX; py = ev.clientY
     const hit = document.elementFromPoint(px, py), at = { x: px - gx + gw / 2, y: py - gy + gh / 2, w: gw, h: gh }
     const isle = !!hit?.closest?.('#island') || (() => { const B = face.bg.getBoundingClientRect(); return py < B.bottom + 24 && px > B.left - 24 && px < B.right + 24 })()
@@ -68,23 +71,56 @@ export function grab(e, { node, box, face, tap, drop, lift = () => { } }) {
     if (landed) { whole(); land(ghost, landed, at); return } /* it lives elsewhere now; should it come back, it comes back whole */
     /* home: the gap opens again and it flies into it */
     whole()
-    if (still || !ghost) { ghost?.remove(); box.classList.remove('tearing'); window.__barwin?.now?.(); return }
+    if (still || !ghost || !node.isConnected) { ghost?.remove(); untear(); run.stop(); window.__barwin?.now?.(); return }
     requestAnimationFrame(() => {
-      const to = node.getBoundingClientRect(); S.set([px - gx + lag[0], py - gy + lag[1]], true); S.k = 520; S.c = 30; S.set([to.left, to.top]); home = true; vx = 0; run.go()
-      const done = () => { if (Math.hypot(S.x[0] - to.left, S.x[1] - to.top) > 1.5) return requestAnimationFrame(done); ghost.remove(); box.classList.remove('tearing'); squash(node); window.__barwin?.now?.() }
+      const to = node.getBoundingClientRect(), end = performance.now() + 1500; S.set([px - gx + lag[0], py - gy + lag[1]], true); S.k = 520; S.c = 30; S.set([to.left, to.top]); home = true; vx = 0; run.go()
+      const done = () => { if (Math.hypot(S.x[0] - to.left, S.x[1] - to.top) > 1.5 && performance.now() < end) return requestAnimationFrame(done); run.stop(); ghost.remove(); untear(); squash(node); window.__barwin?.now?.() } /* home, or given up on after 1.5 s: never left hanging */
       requestAnimationFrame(done)
     })
   }
   function land(g, real, at) {
-    box.classList.remove('tearing'); run.stop()
+    untear(); run.stop()
     if (g && real instanceof Element) { g.remove(); morph(real, at); window.__barwin?.now?.(); return } /* the copy becomes the pill where it was let go */
     if (!g) return
     if (still) { g.remove(); window.__barwin?.now?.(); return }
     const B = box.getBoundingClientRect(), x = at.x - at.w / 2 - B.left, y = at.y - at.h / 2 - B.top
     const a = g.animate([{ transform: `translate3d(${x}px,${y}px,0) scale(1.06)`, opacity: 1 }, { transform: `translate3d(${x}px,${y + 3}px,0) scale(1.1,.9)`, opacity: 1, offset: .35 }, { transform: `translate3d(${x}px,${y}px,0) scale(.96,1.04)`, opacity: .8, offset: .6 }, { transform: `translate3d(${x}px,${y}px,0) scale(.9)`, opacity: 0 }], { duration: 340, easing: 'ease-out', fill: 'forwards' })
-    a.onfinish = () => { g.remove(); window.__barwin?.now?.() }
+    const gone = () => { g.remove(); window.__barwin?.now?.() }; a.onfinish = a.oncancel = gone; setTimeout(gone, 700) /* the copy never outlives its fade */
   }
-  addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true)
+  follow(e, mv, up)
+}
+
+/* the one drag in hand (grab, carry): its window listeners, and how it ends. Let go is a pointerup; a pointercancel, a move with no button held
+   (the release went where this window could not hear it) or a new press ends it where the hand last had it, so nothing is left tilted in mid-air */
+let held = null
+export const settle = () => held?.()
+export function follow(e, mv, up) {
+  settle()
+  let x = e.clientX, y = e.clientY
+  const at = type => ({ clientX: x, clientY: y, type, button: 0 })
+  const m = ev => { if (ev.buttons === 0) return end(at('lost')); x = ev.clientX; y = ev.clientY; mv(ev) }
+  const u = ev => end(ev.type === 'pointerup' ? ev : at(ev.type))
+  const me = () => end(at('lost'))
+  function end(ev) { if (held !== me) return; held = null; removeEventListener('pointermove', m, true); removeEventListener('pointerup', u, true); removeEventListener('pointercancel', u, true); up(ev) }
+  held = me
+  addEventListener('pointermove', m, true); addEventListener('pointerup', u, true); addEventListener('pointercancel', u, true)
+}
+
+/* after a drag, the click its release would make is not a click */
+export function eatClick() { const f = e => { e.stopPropagation(); e.preventDefault() }; addEventListener('click', f, { capture: true, once: true }); setTimeout(() => removeEventListener('click', f, true), 0) }
+
+/* while a pill is carried, every place it can go lights up (list: {l, t, w, h, r, kind}); near(x, y) brightens the nearest as the pill comes
+   near and returns it with its distance (dist, 0 inside) and closeness (k, 0 to 1); off() puts the lights out */
+export function docks(list) {
+  let dead = false
+  const els = list.filter(d => d && d.w > 0 && d.h > 0).map(d => { const n = document.createElement('div'); n.className = 'idock idock-' + (d.kind || 'spot'); n.setAttribute('aria-hidden', 'true')
+    Object.assign(n.style, { left: d.l + 'px', top: d.t + 'px', width: d.w + 'px', height: d.h + 'px', borderRadius: (d.r ?? Math.min(d.w, d.h) / 2) + 'px' }); document.body.append(n); return { n, d } })
+  requestAnimationFrame(() => { if (!dead) for (const e of els) e.n.classList.add('on') })
+  return {
+    near(x, y) { let best = null; for (const { n, d } of els) { const nx = Math.max(d.l, Math.min(d.l + d.w, x)), ny = Math.max(d.t, Math.min(d.t + d.h, y)), dist = Math.hypot(x - nx, y - ny), k = Math.max(0, 1 - dist / 160)
+      n.style.setProperty('--n', k.toFixed(3)); if (!best || dist < best.dist) best = { ...d, dist, k, nx, ny } } return best },
+    off() { dead = true; for (const { n } of els) { n.classList.remove('on'); setTimeout(() => n.remove(), 320) } }
+  }
 }
 
 /* a landing: squashed a little, then springs back past its shape and settles */

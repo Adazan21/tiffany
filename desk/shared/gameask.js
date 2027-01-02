@@ -28,7 +28,7 @@ function listen({ S, engine, keep, draw }) {
 }
 export function gameRows({ S, el, engine, keep, flip, choose, say, draw }) {
   const g = S.gameask; if (!g) return [say('Reading GameAsk’s settings…')]
-  if (!g.has) return [say('GameAsk is not installed with this copy of Workstation.')]
+  if (!g.has) return [say('GameAsk is not installed with this copy of Win.lumen.')]
   const top = flip('GameAsk', 'Ask about the game you are playing, over the top of it. It waits near the clock and opens when you press its key.', g.on, on => keep({ gameask: on }))
   if (!g.on) return [top]
   const btn = el('button', { class: 'btn', type: 'button', 'aria-label': 'Change the key', 'aria-pressed': !!asking, onclick: () => asking ? asking.stop() : listen({ S, engine, keep, draw }) }, asking ? 'Cancel' : 'Change')

@@ -105,4 +105,4 @@ body.bar3d #ask #shelf3d>#clock3dkey[data-quiet] .face3d::before{content:'';posi
 #cal3d.gx :is(.nitem,.nask){background:var(--gx-pane);box-shadow:var(--gx-rim)}
 #cal3d.gx .nitem:hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),inset 0 1px 0 rgba(255,255,255,.22),0 0 0 1px rgba(0,0,0,.32)}
 #cal3d.gx .nlist:not(:empty){border-bottom-color:rgba(255,255,255,.16)}
-.glass3d .ntin input{background:var(--gx-pill,rgba(12,16,26,.68));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 0 1px rgba(0,0,0,.24)}
+.glass3d .ntin input{background:var(--gx-pill,rgba(12,16,26,min(.92,calc(.68*var(--glass-k,1)))));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 0 1px rgba(0,0,0,.24)}

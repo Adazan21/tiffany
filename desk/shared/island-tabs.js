@@ -14,9 +14,10 @@ import { calm, ease } from './motion.js'
 import { glyph, G } from './island-face.js'
 import { tools, TG } from './island-tools.js'
 import { quickTab, QG } from './island-quick.js'
+import { spotifySheet } from './spotify-sheet.js'
 
 const W = 500, HEAD = 46
-const LIST = [['music', 'Music', null], ['volume', 'Volume for each app', '140,150,255'], ['tasks', 'Today\'s tasks', '110,215,160'], ['clip', 'Clipboard', '190,150,255'], ['shelf', 'Shelf: files held for later', '90,180,255'], ['apps', 'Pinned apps', '200,205,220'], ['quick', 'Quick settings', '120,190,255']]
+const LIST = [['call', 'Discord call', '88,101,242'], ['music', 'Music', null], ['volume', 'Volume for each app', '140,150,255'], ['tasks', 'Today\'s tasks', '110,215,160'], ['clip', 'Clipboard', '190,150,255'], ['shelf', 'Shelf: files held for later', '90,180,255'], ['apps', 'Pinned apps', '200,205,220'], ['quick', 'Quick settings', '120,190,255']]
 const mmss = s => !(s >= 0) ? '0:00' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
 
 // ctx: { box, face, glance, on(), here(id), prefs(), keep(p), say(text), draw() }
@@ -29,7 +30,7 @@ export function tabs(ctx) {
   const M = ctx.glance.M, pos = ctx.glance.pos
 
   let dragged = false /* a press that became a drag: its click does not count */
-  const tabBtns = LIST.map(([id, label]) => el('button', { class: 'ttab', type: 'button', 'data-tab': id, title: label, 'aria-label': label, role: 'tab', onclick: e => { e.stopPropagation(); if (!dragged) show(id) } }, glyph(TG[id] ?? QG[id])))
+  const tabBtns = LIST.map(([id, label]) => el('button', { class: 'ttab', type: 'button', 'data-tab': id, title: label, 'aria-label': label, role: 'tab', onclick: e => { e.stopPropagation(); if (!dragged) show(id) } }, glyph(TG[id] ?? QG[id] ?? G.discord)))
   // the notch's own items, each with its spot here too (the notch opens under the pointer, so its chips are never what is clicked):
   // Discord brings the Discord app, Wi-Fi and the volume open the Quick settings tab, the clock opens the calendar. The song is its tab
   const sb = (k, label, fn) => el('button', { class: 'tsb', type: 'button', 'data-k': k, title: label, 'aria-label': label, onclick: e => { e.stopPropagation(); if (!dragged) fn() } })
@@ -42,10 +43,12 @@ export function tabs(ctx) {
     if (e.button !== 0 || !open || !ctx.here(id) || !ctx.drag) return
     ctx.drag(id, e, n, { lift: l => { if (l) dragged = true; else setTimeout(() => { dragged = false }, 0) }, landed: () => shut() })
   })
-  handle(tabBtns[0], 'spotify'); handle(stat.disc, 'discord')
-  tabBtns[0].title = 'Music: drag to take Spotify off the island'; stat.disc.title = 'Discord: drag to take it off the island'
+  const musicBtn = tabBtns.find(b => b.dataset.tab === 'music'), callBtn = tabBtns.find(b => b.dataset.tab === 'call')
+  handle(musicBtn, 'spotify'); handle(stat.disc, 'discord')
+  musicBtn.title = 'Music: drag to take Spotify off the island'; stat.disc.title = 'Discord: drag to take it off the island'
   const strip = el('div', { class: 'tstat' }, stat.disc, stat.time) /* Wi-Fi and the volume are the Quick settings tab's own (no second copy here) */
   function paintStrip() {
+    const inCall = !!ctx.call?.on(); callBtn.hidden = !inCall; callBtn.classList.toggle('live', inCall) /* the Call tab: only while you are in a call */
     const Q = window.__quick?.island?.state?.() ?? {}, w = Q.wifi, o = Q.sound?.output
     stat.disc.hidden = !ctx.here('discord')
     stat.wifi.replaceChildren(glyph(w?.on === false ? QG.wifiOff : QG.wifi(w?.state === 'connected' ? 3 : 0))); stat.wifi.title = 'Wi-Fi: ' + (w?.state === 'connected' ? (w.ssid || 'connected') : w?.on === false ? 'off' : 'not connected') + '. Quick settings'
@@ -59,16 +62,17 @@ export function tabs(ctx) {
   box.append(hot)
 
   // ---- music
-  let mb = null
+  let mb = null, SS = null
   function music() {
     const btn = (g, label, fn, cls = '') => el('button', { class: 'gbtn ' + cls, type: 'button', title: label, 'aria-label': label, onclick: e => { e.stopPropagation(); fn() } }, glyph(g))
-    if (!M.on || !M.title) return { node: el('div', { class: 'tmusic tidle' }, el('span', { class: 'gart big st' }, glyph(G.note)), el('span', { class: 'gtx st' }, el('b', {}, 'Nothing playing'), el('span', {}, 'Spotify')), el('span', { class: 'gmbtns st' }, btn(G.play, 'Play', () => engine({ t: 'spotify.start' }), 'main'))), h: () => 92 }
+    SS ??= spotifySheet({ calm, resized: () => size(), showing: () => open && tab === 'music' }) /* devices, DJ, volume, Up next, Library, Search, Recent: the pill's sheet, compact */
+    if (!M.on || !M.title) return { node: el('div', { class: 'tmusic' }, el('div', { class: 'tidle' }, el('span', { class: 'gart big st' }, glyph(G.note)), el('span', { class: 'gtx st' }, el('b', {}, 'Nothing playing'), el('span', {}, 'Spotify')), el('span', { class: 'gmbtns st' }, btn(G.play, 'Play', () => engine({ t: 'spotify.start' }), 'main'))), SS.node), h: () => 76 + SS.h(), after: () => SS.shown() }
     const play = btn(M.playing ? G.pause : G.play, M.playing ? 'Pause' : 'Play', () => { M.pos = pos(); M.at = performance.now(); M.playing = !M.playing; engine({ t: 'media.do', what: 'toggle' }); paintMusic() }, 'main')
     mb = { art: el('span', { class: 'gart big st' }, M.art ? el('img', { src: M.art, alt: '' }) : glyph(G.note)), title: el('b', {}, M.title), who: el('span', {}, M.artist || 'Spotify'), play, fill: el('i'), now: el('small', {}, mmss(pos())), end: el('small', {}, mmss(M.dur)) }
     const node = el('div', { class: 'tmusic' },
       el('div', { class: 'gmtop' }, mb.art, el('span', { class: 'gtx st' }, mb.title, mb.who), el('span', { class: 'gmbtns st' }, btn(G.prev, 'Previous', () => engine({ t: 'media.do', what: 'prev' })), play, btn(G.next, 'Next', () => engine({ t: 'media.do', what: 'next' })))),
-      el('div', { class: 'gmbar st' }, mb.now, el('span', { class: 'gmtrack' }, mb.fill), mb.end))
-    return { node, h: () => 118, after: paintMusic }
+      el('div', { class: 'gmbar st' }, mb.now, el('span', { class: 'gmtrack' }, mb.fill), mb.end), SS.node)
+    return { node, h: () => 112 + SS.h(), after: () => { paintMusic(); SS.shown() } }
   }
   function paintMusic() {
     if (!mb || !mb.fill.isConnected) return
@@ -83,10 +87,19 @@ export function tabs(ctx) {
   }
 
   // ---- showing a tab
-  const build = id => id === 'music' ? music() : id === 'quick' ? QT.tab() : T[id]()
+  // ---- the Discord call (island-call.js builds it): the first tab while you are in a call
+  const callTab = () => ({ node: ctx.call.tab(), h: () => ctx.call.tab.h() })
+  ctx.call?.listen(() => {
+    paintStrip()
+    if (!open) return
+    if (tab === 'call' && !ctx.call.on()) { show(first()); return } /* the call ended: the panel goes to another tab */
+    if (tab === 'call') { ctx.call.tab.paint(); size() }
+  })
+  const build = id => id === 'call' ? callTab() : id === 'music' ? music() : id === 'quick' ? QT.tab() : T[id]()
   const glowOf = id => id === 'music' ? M.glow || '30,215,96' : LIST.find(l => l[0] === id)[2]
   function show(id, keep) {
     if (!ctx.on()) return
+    if (id === 'call' && !ctx.call?.on()) id = 'music'
     if (keep) kept = true
     const switching = open && id !== tab
     tab = id; open = true; paintStrip()
@@ -112,14 +125,14 @@ export function tabs(ctx) {
     if (box.contains(document.activeElement)) document.activeElement.blur()
     if (face.kind() === 'panel') face.show(null)
   }
-  const first = () => ctx.here('spotify') && M.on && M.title ? 'music' : tab
+  const first = () => ctx.call?.on() ? 'call' : ctx.here('spotify') && M.on && M.title ? 'music' : tab === 'call' ? 'music' : tab
 
   // ---- the pointer, the keyboard, files
   const hoverOpen = () => ctx.prefs()?.islandHoverOpen !== false
   const busy = () => !!document.querySelector('#island .dragging, #island .ighost, #discordpill.dragging, #pill.dragging')
   box.addEventListener('pointerenter', () => {
     hovered = true; clearTimeout(leave); clearTimeout(dwell)
-    if (!hoverOpen() || open) return
+    if (!hoverOpen() || open || ctx.line?.()) return /* the line over a maximised app opens only once the pointer rests on it (island.js) */
     dwell = setTimeout(() => { if (hovered && !busy() && !open && (!face.kind() || face.kind() === 'track')) show(first()) }, 160)
   })
   box.addEventListener('pointerdown', () => clearTimeout(dwell)) /* a press on the notch means a click or a drag, not a look: it does not open by itself */

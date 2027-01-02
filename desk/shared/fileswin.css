@@ -320,7 +320,7 @@ body.still .fw-spin,body.lessmotion .fw-spin{animation:none;background:color-mix
 .fw-ren-why{position:absolute;left:0;top:32px;z-index:2;padding:4px 8px;border-radius:7px;background:#3a1416;color:#ffc4be;font-size:calc(12px*var(--z,1));white-space:nowrap}
 
 /* ---- Windows' own right-click menu, in glass */
-.fw-menu{position:fixed;z-index:80;min-width:240px;max-width:min(400px,92vw);max-height:76vh;overflow:auto;padding:6px;border-radius:16px;color:#eef1f7;background:rgba(12,16,26,.9);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+.fw-menu{position:fixed;z-index:80;min-width:240px;max-width:min(400px,92vw);max-height:76vh;overflow:auto;padding:6px;border-radius:16px;color:#eef1f7;background:rgba(12,16,26,min(.92,calc(.9*var(--glass-k,1))));-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
   box-shadow:0 0 0 1px rgba(255,255,255,.11),inset 0 1px 0 rgba(255,255,255,.14),0 0 30px -10px color-mix(in srgb,var(--e3,var(--ga,#609cff)) 50%,transparent),0 18px 50px rgba(0,0,0,.55);scrollbar-width:thin}
 @keyframes fwpop{from{opacity:0;transform:translateY(-4px)}}
 .fw-mi{display:grid;grid-template-columns:18px minmax(0,1fr) auto 10px;align-items:center;gap:10px;width:100%;padding:7px 10px;border:0;border-radius:9px;background:none;text-align:left;color:inherit;font:inherit;font-size:calc(13.5px*var(--z,1));cursor:pointer}
@@ -600,7 +600,7 @@ body.glass .fw-alone :is(input,.fw-search):focus-within{box-shadow:inset 0 0 0 1
 /* Tinted panes and pills (your ask: keep the window itself clear glass, give every panel and pill a slight tint). The window's own back stays
    untouched; the panes (side, list, top, preview), the cards and every pill (back/forward, address, search, chips, the picked group, the
    sort and view switches) carry a thin dark tint, no blur and no white, so they read as tinted glass laid on clear glass. */
-body.glass .fw-alone{--pane-tint:rgba(12,16,26,.24);--pill-tint:rgba(12,16,26,.34)}
+body.glass .fw-alone{--pane-tint:rgba(12,16,26,min(.92,calc(.24*var(--glass-k,1))));--pill-tint:rgba(12,16,26,min(.92,calc(.34*var(--glass-k,1))))}
 body.glass .fw-alone :is(.fw-view,.fw-side,.fw-head,.fw-pvin){background:var(--pane-tint)!important}
 @container fw (max-width:760px){body.glass .fw-alone .fw-pvin{background:var(--pane-tint)!important}}
 body.glass .fw-alone .fw-inner.groups .fw-it,body.glass .fw-alone .fw-card{background-color:var(--pane-tint)!important}
@@ -609,5 +609,5 @@ body.glass .fw-alone :is(.fw-find,.fw-crumb){background:transparent!important}
 
 /* Window tint, and twice the tint on panes and pills (your ask): the window itself now carries the slight tint the panes had, and the panes
    and pills carry twice theirs. Still no blur and no white. */
-body.glass .fw-alone{--win-tint:rgba(12,16,26,.24);--pane-tint:rgba(12,16,26,.48);--pill-tint:rgba(12,16,26,.68)}
+body.glass .fw-alone{--win-tint:rgba(12,16,26,min(.92,calc(.24*var(--glass-k,1))));--pane-tint:rgba(12,16,26,min(.92,calc(.48*var(--glass-k,1))));--pill-tint:rgba(12,16,26,min(.92,calc(.68*var(--glass-k,1))))}
 body.glass .fw.fw-alone{background:var(--win-tint)!important}

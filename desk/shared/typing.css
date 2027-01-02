@@ -130,9 +130,9 @@ html body :is(.typane,.typill).gx{--text:#fff;--soft:#f1f4f9;--dim:#dfe4ee;backg
 .typane.gx .tysearch{background:var(--gx-pill);border-color:transparent;box-shadow:var(--gx-rim)}
 .typane.gx .tysearch:focus-within{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tq) 85%,#fff),0 0 0 1px rgba(0,0,0,.4),0 0 0 4px color-mix(in srgb,var(--tq) 26%,transparent)}
 .typane.gx .tybody{margin:8px 0 0;padding:6px;border-radius:16px;background:var(--gx-pane);box-shadow:var(--gx-rim)}
-.typane.gx .tycard{background:rgba(12,16,26,.34);box-shadow:var(--gx-rim)}
-.typane.gx .tycard:hover{background:radial-gradient(180px circle at var(--mx,50%) var(--my,-60px),rgba(255,255,255,.07),transparent 70%),rgba(12,16,26,.34)}
+.typane.gx .tycard{background:rgba(12,16,26,min(.92,calc(.34*var(--glass-k,1))));box-shadow:var(--gx-rim)}
+.typane.gx .tycard:hover{background:radial-gradient(180px circle at var(--mx,50%) var(--my,-60px),rgba(255,255,255,.07),transparent 70%),rgba(12,16,26,min(.92,calc(.34*var(--glass-k,1))))}
 .typane.gx :is(.tytone,.btn:not(.main)),.typill.gx .btn{background:var(--gx-pill);border-color:transparent;box-shadow:var(--gx-rim)}
-.typane.gx .tytones{background:rgba(12,16,26,.86);box-shadow:var(--gx-rim),0 12px 30px rgba(0,0,0,.5)}
+.typane.gx .tytones{background:rgba(12,16,26,min(.92,calc(.86*var(--glass-k,1))));box-shadow:var(--gx-rim),0 12px 30px rgba(0,0,0,.5)}
 .typane.gx .tyfoot{border-top-color:rgba(255,255,255,.16);box-shadow:0 -1px 0 rgba(0,0,0,.2)}
 :is(.typane,.typill).gx .btn.main,.typane.gx .tych{text-shadow:none}

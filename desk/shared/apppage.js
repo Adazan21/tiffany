@@ -22,7 +22,7 @@ if (Object.hasOwn(ART, id)) {
 }
 
 // the person's settings: Less motion, larger text, OLED black (as settings.js applies them on the desktop)
-const comfort = () => { const p = S.prefs ?? {}, B = document.body.classList; B.toggle('still', !!p.calm); B.toggle('lessmotion', !!p.calm); B.toggle('big', !!p.big); B.toggle('oled', p.oled !== false) }
+const comfort = () => { const p = S.prefs ?? {}, B = document.body.classList; B.toggle('still', !!p.calm); B.toggle('lessmotion', !!p.calm); B.toggle('big', !!p.big); B.toggle('oled', p.oled !== false); const k = +p.glassTint; document.documentElement.style.setProperty('--glass-k', String(p.glassTint == null || !Number.isFinite(k) ? 1 : Math.min(2, Math.max(0, k)))) /* Glass tint from Settings > Look */ }
 on('engine', m => { if (m.prefs) { S.prefs = { ...S.prefs, ...m.prefs }; comfort() } })
 on('prefs.sync', m => { S.prefs = { ...S.prefs, ...(m.prefs ?? {}) }; comfort() })
 on('app.state', m => { if ('max' in m) state.max = !!m.max; if ('active' in m) state.active = !!m.active; if (m.glass) { document.documentElement.classList.add('glass'); document.body.classList.add('glass') } /* true glass (AppWindow.cs Glass, Files): Windows' Acrylic behind a see-through page */ document.body.classList.toggle('inactive', !state.active); document.body.classList.toggle('max', state.max) })
@@ -33,7 +33,7 @@ let fade = 0; const toast = t => { const s = String(t ?? '').trim(); note.textCo
 on('toast', m => toast(m.text))
 on('restyle', () => { for (const l of document.querySelectorAll('link[rel=stylesheet]')) l.href = l.href.replace(/\?.*$/, '') + '?v=' + Date.now() }) /* a change to the look's styles lands in an open app window too, in place (the desktop's page does the same: app.js) */
 
-const name = def?.name ?? 'Workstation'
+const name = def?.name ?? 'Win.lumen'
 const title = t => { const s = String(t ?? '').trim(), full = !s || s === name ? name : `${s} - ${name}`; if (document.title === full) return; document.title = full; host({ t: 'app.title', text: full }) }
 const close = () => host({ t: 'app.close' })
 const resize = (w, h) => { if (w > 0 && h > 0) host({ t: 'app.size', w: Math.round(w), h: Math.round(h) }) }
@@ -53,7 +53,7 @@ on('app.args', async m => {
   for (const a of queue.splice(0)) app.again?.(a)
 })
 
-if (!def) { app = {}; root.replaceChildren(el('div', { class: 'appfail' }, el('b', {}, 'This app is not part of this Workstation'), el('p', {}, 'Update Workstation, or open it from the desktop.'))) } /* never a blank window */
+if (!def) { app = {}; root.replaceChildren(el('div', { class: 'appfail' }, el('b', {}, 'This app is not part of this Win.lumen'), el('p', {}, 'Update Win.lumen, or open it from the desktop.'))) } /* never a blank window */
 
 // its icon, drawn from the app's SVG: the window's title bar, Alt+Tab and the bar's key
 async function icon(svg, n = 64) { const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(svg); await img.decode(); const c = el('canvas', { width: n, height: n }); c.getContext('2d').drawImage(img, 0, 0, n, n); return c.toDataURL('image/png') }

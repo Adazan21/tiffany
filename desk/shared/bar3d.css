@@ -359,7 +359,7 @@ body.rimgo #ask.glass{background:transparent!important;box-shadow:none!important
 body.rimgo #ask>:not(#shelf3d){opacity:0}
 /* the apps' bar as clear glass (asked for), the same glass as Files: no frosting, a slight dark tint you see the desktop through, a sheen
    along its top, every edge drawn twice (light inside, a dark hairline outside) so it reads over anything; the keys' glow shows through it */
-body.bar3d{--rimbg:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%),rgba(12,16,26,.24);--rimsh:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.24),0 18px 38px -16px rgba(0,0,0,.55)}
+body.bar3d{--rimbg:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%),rgba(12,16,26,min(.92,calc(.24*var(--glass-k,1))));--rimsh:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.24),0 18px 38px -16px rgba(0,0,0,.55)}
 body.bar3d.askshut #ask #shelf3d::before{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* liquid glass (asked for: "a liquid glass with a lot of reflection"): a thick, wet-looking pane. A bright specular arc along its top, a
    softer caustic glow pooled at its bottom edge, light caught down both ends, a faint inner glow, and a reflection streak across it that

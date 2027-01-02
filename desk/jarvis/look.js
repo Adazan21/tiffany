@@ -153,7 +153,7 @@ export default ctx => {
   const DO = { Read: 'Read', Edit: 'Edit', Write: 'Write', Grep: 'Search', Glob: 'Find', WebFetch: 'Read', WebSearch: 'Search' }
   const VERBS = { Bash: 'Ran a command', PowerShell: 'Ran a command', Read: 'Read a file', Edit: 'Edited a file', Write: 'Wrote a file', Grep: 'Searched', Glob: 'Looked for files', WebSearch: 'Searched the web', WebFetch: 'Read a page', Step: 'Working' }
   function stepsStep(now) {
-    const c = S.focus === 'chat' && S.chats.get(S.chat); ckShow = c && !playing && !stage && scene === 'chat' ? 1 : 0; if (!ckShow || now - stepsAt < 250) return; stepsAt = now
+    const c = S.focus === 'chat' && S.chats.get(S.chat); ckShow = c && !playing && !stage && scene === 'chat' ? 1 : 0; if (!ckShow) { stepsSig = ''; return } /* put away, its lines are dropped (checks.js): coming back, even to the same chat, draws them again */ if (now - stepsAt < 250) return; stepsAt = now
     const cl = stepLines(c).slice(-5), cs = c.id + JSON.stringify(cl); if (cs !== stepsSig) { stepsSig = cs; CK.set(cl.map(x => ({ ...x, text: trim(x.text, 22) }))) } return
     if (stepsOf !== c.id) { stepsOf = c.id; stepsSig = ''; lines.clear(); steps.lastChild.replaceChildren() }
     const l = stepLines(c), t = c.todo ?? [], head = [trim(c.title, 26), t.length ? t.filter(x => x.s === 'done').length + ' of ' + t.length : c.busy ? 'working' : ''], sig = JSON.stringify([l, head]); if (sig === stepsSig) return; stepsSig = sig

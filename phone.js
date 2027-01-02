@@ -21,7 +21,7 @@
     el('div', { class: 'prow' }, el('a', { class: 'btn main', href: 'https://github.com/Adazan21/win.lumen/releases/latest/download/WorkstationSetup.exe', download: '' }, 'Download for Windows'), el('button', { class: 'btn', type: 'button', 'data-share': 'trailer' }, 'Share the trailer')),
     el('p', { class: 'pnote' }, 'Free · version 0.3.3 · Windows 10 and 11. Open this page on a PC to try the live desktop.'),
     el('section', { class: 'psec pisland' }, el('h2', {}, 'The island'), el('p', { class: 'plead' }, part('island')?.querySelector('.lead')?.textContent ?? ''), el('div', { class: 'pnbox' }, notch), cards('island')),
-    el('section', { class: 'psec' }, el('h2', {}, "What's inside"), cards('inside'), part('inside')?.querySelector('.eds')?.cloneNode(true), el('p', { class: 'pnote' }, part('inside')?.querySelector('.note')?.textContent ?? '')),
+    el('section', { class: 'psec pinside' }, el('h2', {}, "What's inside"), part('inside')?.querySelector('.inside')?.cloneNode(true) /* the live stages: site.js starts them */, part('inside')?.querySelector('.eds')?.cloneNode(true), el('p', { class: 'pnote' }, part('inside')?.querySelector('.note')?.textContent ?? '')),
     el('section', { class: 'psec' }, el('h2', {}, 'Game mode'), cards('games')),
     stages.length ? el('section', { class: 'psec proad' }, el('h2', {}, 'Road map'), ...stages, part('road')?.querySelector('form.suggest')?.cloneNode(true)) : null, /* the suggestion box too: site.js sends it */
     el('footer', {}, el('a', { href: 'https://github.com/Adazan21/win.lumen', rel: 'noopener' }, 'Open source · MIT')))

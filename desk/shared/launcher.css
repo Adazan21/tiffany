@@ -122,5 +122,5 @@ html body :is(.lpane,.lpk).gx{--text:#fff;--soft:#f1f4f9;--dim:#dfe4ee;--hover:r
 /* what you read sits on a pane of twice the tint, as Files' list does, so a row's name reads over a page of black words as well as over the
    dark; the tiles in it are a little deeper again */
 :is(#launcher,#launcherpk).gx .lbody{margin:10px 0 0;padding:6px 8px 8px;border-radius:24px;background:var(--gx-pane);box-shadow:var(--gx-rim)}
-:is(#launcher,#launcherpk).gx .ltile{background:rgba(12,16,26,.34)}
+:is(#launcher,#launcherpk).gx .ltile{background:rgba(12,16,26,min(.92,calc(.34*var(--glass-k,1))))}
 .lpane.gx.lpowerpane .lpick{background:var(--gx-pane);box-shadow:var(--gx-rim);margin:0 0 6px}

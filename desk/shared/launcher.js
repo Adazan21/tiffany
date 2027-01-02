@@ -77,7 +77,7 @@ export function launcher({ S, engine, toast, files, pinned = () => {}, tiffany =
     try { await fetching } finally { fetching = null }
   }
   function take(l) {
-    list = l.filter(a => a && a.id && a.name).map(a => { const w = words(a.name), f = a.folder ? String(a.folder) : ''; return { id: a.id, name: a.name, kind: a.kind, folder: f, special: a.special ?? null, minor: !!a.minor, low: a.name.toLowerCase(), w, ini: w.map(x => x[0]).join(''), fw: words(f) } })
+    list = l.filter(a => a && a.id && a.name).map(a => { const w = words(a.name), f = a.folder ? String(a.folder) : ''; return { id: a.id, name: a.name, kind: a.kind, folder: f, special: a.special ?? null, minor: !!a.minor, low: a.name.toLowerCase(), w, ini: w.map(x => x[0]).join(''), fw: words(f), kw: Array.isArray(a.keys) ? a.keys.map(k => String(k).toLowerCase()) : [] } }) /* kw: plain words it is also found by ("drivers": Device Manager), WinTools.cs */
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
     byId = new Map(list.map(a => [a.id, a])); rows.clear(); const v = list.map(a => a.id + '\t' + a.name + '\t' + a.folder).join('\n'); if (v !== listSeen) { listSeen = v; listV++ } /* what the parked copy shows changed (what) */
   }
@@ -110,7 +110,7 @@ export function launcher({ S, engine, toast, files, pinned = () => {}, tiffany =
     if (d.handled === 'files') files(d.path ?? '') /* File Explorer, This PC, a folder: Workstation's Files */
     else if (d.handled === 'run') show('run')
     else if (d.handled === 'calc' || d.handled === 'clock' || d.handled === 'snip') { if (d.handled === 'snip' || !openApp(d.handled)) emit({ t: 'tool.open', tool: d.handled }) } /* Workstation's own Calculator, Clock (in windows of their own where the host has them: appwin.js) and Screen snip (tools.js) */
-    else if (Object.hasOwn(HANDLED, d.handled ?? '')) { if (!openApp(HANDLED[d.handled])) toast(`${a?.name ?? 'That app'} opens in a window of its own, which this Workstation does not have yet: update it.`) } /* Sticky notes, Sound recorder, Camera, Photos, Music, Videos: our own (own.js) */
+    else if (Object.hasOwn(HANDLED, d.handled ?? '')) { if (!openApp(HANDLED[d.handled])) toast(`${a?.name ?? 'That app'} opens in a window of its own, which this Win.lumen does not have yet: update it.`) } /* Sticky notes, Sound recorder, Camera, Photos, Music, Videos: our own (own.js) */
     else if (d.handled === 'store' || d.handled === 'security' || d.handled === 'backup') window.__winset?.open({ store: 'getapps', security: 'security', backup: 'backup' }[d.handled]) /* the Microsoft Store, Windows Security, Windows Backup: our own pages (winset-sys.js) */
     else if (d.handled === 'winsettings') window.__winset?.open(d.page || 'display') /* Windows' Settings and its ms-settings: links: our own Windows settings (Activate.cs) */
     else if (d.handled === 'quick' || d.handled === 'notifications') emit({ t: 'shell.key', action: d.handled }) /* Wi-Fi, Bluetooth, battery links: quick settings; ms-actioncenter: the notifications list (quick.js) */
@@ -139,7 +139,7 @@ export function launcher({ S, engine, toast, files, pinned = () => {}, tiffany =
     foot(fbtn('Files', 'files', () => { close(); files('') }, 'lfiles'), fbtn('Run…', 'run', () => show('run'), 'lrun'), el('span', { class: 'lgap' }), fbtn('Power', 'power', () => show('power'), 'lpower')))
   const head = t => el('h4', { class: 'lhead' }, t)
   const note = t => el('p', { class: 'lnote' }, t)
-  const sub = a => a.special === 'files' ? 'Opens in Files' : a.special === 'run' ? 'Opens the Run box' : a.folder || (a.kind === 'store' ? 'Store app' : 'App')
+  const sub = a => a.special === 'files' ? 'Opens in Files' : a.special === 'run' ? 'Opens the Run box' : a.folder || (a.kind === 'store' ? 'Store app' : a.kind === 'tool' ? 'Windows tool' : 'App')
   function item(n, go, a) { const i = items.length; n.id = 'lopt' + i; n.setAttribute('role', 'option'); n.dataset.i = i; items.push({ n, go, a }); return n }
   const tile = a => item(el('button', { class: 'ltile', type: 'button', tabindex: -1, title: a.name, onclick: () => start(a), oncontextmenu: e => more(e, a) }, pic(a), el('span', {}, a.name)), () => start(a), a)
   const rows = new Map() /* each app's row, made once and kept (until the list is read again), so a row that stays in the results is the same row and can glide to its new place */
@@ -151,7 +151,9 @@ export function launcher({ S, engine, toast, files, pinned = () => {}, tiffany =
     if (a.w.some(w => w.startsWith(l))) return 2
     if (parts.length > 1 && parts.every(p => a.w.some(w => w.startsWith(p)))) return 2.5
     if (l.length > 1 && !l.includes(' ') && a.ini.startsWith(l)) return 3 /* "vsc" is Visual Studio Code */
+    if (a.kw.includes(l)) return 3.5 /* a word it is known by: "drivers", "devmgmt" */
     if (a.low.includes(l)) return 4
+    if (l.length > 2 && a.kw.some(k => k.startsWith(l)) || parts.length > 1 && parts.every(p => a.kw.some(k => k.startsWith(p)) || a.w.some(w => w.startsWith(p)))) return 4.5
     if (a.fw.some(w => w.startsWith(l)) || parts.length > 1 && parts.every(p => a.fw.some(w => w.startsWith(p)) || a.w.some(w => w.startsWith(p)))) return 5 /* the Start folder it sits in */
     return 9
   }
@@ -268,7 +270,7 @@ export function launcher({ S, engine, toast, files, pinned = () => {}, tiffany =
     }
   }
   /* a link Windows can't show without Explorer: what of ours opens instead (Activate.cs) */
-  const ownSays = d => d.handled === 'winsettings' ? (d.own === 'Windows settings' ? 'Opens Workstation\'s Windows settings.' : `Opens ${d.own} in Workstation's Windows settings.`) : d.handled === 'quick' ? 'Opens quick settings.' : d.handled === 'sound' ? 'Opens Windows\' Sound window.' : `Opens Workstation's ${d.own}.`
+  const ownSays = d => d.handled === 'winsettings' ? (d.own === 'Windows settings' ? 'Opens Win.lumen\'s Windows settings.' : `Opens ${d.own} in Win.lumen's Windows settings.`) : d.handled === 'quick' ? 'Opens quick settings.' : d.handled === 'sound' ? 'Opens Windows\' Sound window.' : `Opens Win.lumen's ${d.own}.`
   const tell = ([t, k]) => { runSays.textContent = t; runSays.className = 'rsays' + (k ? ' ' + k : '') }
   async function resolve() {
     const text = runIn.value, n = ++rseq; if (!text.trim()) return tell(plain({ kind: 'empty' }))

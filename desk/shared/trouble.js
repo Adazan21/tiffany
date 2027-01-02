@@ -8,7 +8,7 @@ export function trouble({ S, el, on, engine, host, openAt }) {
   const fix = () => { const m = lead(); return m?.kind === 'claude' && !m.ready ? m.fix : !m && S.snap?.signedIn === false ? 'signin' : '' }
   const again = () => { st.shook = performance.now(); drawn = ''; draw() } /* still wrong: the line gives a small nudge */
   function pick() {
-    if (st.engine) { const long = Date.now() - st.engine > 15e3; return { key: 'engine', tone: 'bad', text: long ? 'The desktop\'s engine has not come back yet. Your chats are kept.' : 'The desktop\'s engine is restarting. Your chats are kept.', acts: long && window.__restart ? [['Restart Workstation', () => window.__restart()]] : [], busy: !long } }
+    if (st.engine) { const long = Date.now() - st.engine > 15e3; return { key: 'engine', tone: 'bad', text: long ? 'The desktop\'s engine has not come back yet. Your chats are kept.' : 'The desktop\'s engine is restarting. Your chats are kept.', acts: long && window.__restart ? [['Restart Win.lumen', () => window.__restart()]] : [], busy: !long } }
     if (S.screen) return null /* the rest only on the main screen */
     if (st.offline) return { key: 'offline', tone: 'warn', text: 'No internet, so Claude cannot answer right now.', acts: [['Try again', () => { st.offline = !navigator.onLine; st.offline ? again() : draw() }, true]] }
     if (claudeLead() && fix() === 'install') return { key: 'install', tone: 'warn', text: 'Claude Code is not installed on this PC, so chats cannot start.', acts: [['How to install', () => open('https://code.claude.com/docs/en/setup'), true], ...(window.__restart ? [['Restart', () => window.__restart()]] : [])], close: true }

@@ -319,7 +319,7 @@ export function videoApp({ root, args, title, toast, ask, state: win }) {
   async function play(f) {
     P.file = f; fail.hidden = true; resume.hidden = true; vname.textContent = stem(f.name); title(f.name); player.hidden = false; app.classList.add('watching')
     if (!calm()) player.animate([{ opacity: 0, transform: 'scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.9,.2,1)' })
-    const [u] = await link([f.path]); if (P.file !== f) return; if (!u) return failed(/\.(avi|wmv|flv|mpe?g|3gp|ts|vob)$/i.test(f.name) ? 'Workstation\'s player doesn\'t know this kind of video (' + (/\.[^.]+$/.exec(f.name)?.[0].slice(1).toUpperCase() ?? '') + ').' : 'That video is not there any more.')
+    const [u] = await link([f.path]); if (P.file !== f) return; if (!u) return failed(/\.(avi|wmv|flv|mpe?g|3gp|ts|vob)$/i.test(f.name) ? 'Win.lumen\'s player doesn\'t know this kind of video (' + (/\.[^.]+$/.exec(f.name)?.[0].slice(1).toUpperCase() ?? '') + ').' : 'That video is not there any more.')
     for (const t of [...video.textTracks]) { t.mode = 'disabled'; t.oncuechange = null } sub.hidden = true; P.subs = []; P.sub = -1
     video.src = u; video.playbackRate = P.speed; player.focus({ preventScroll: true })
     const spot = P.kept.spots?.[f.path]; await new Promise(r => { video.addEventListener('loadedmetadata', r, { once: true }); video.addEventListener('error', r, { once: true }); setTimeout(r, 4000) })
@@ -328,7 +328,7 @@ export function videoApp({ root, args, title, toast, ask, state: win }) {
     video.play().catch(() => { }); subsFor(f)
   }
   function failed(why) { fail.replaceChildren(el('b', {}, 'This video can\'t play here'), el('p', {}, why), el('div', { class: 'vd-fb' }, el('button', { type: 'button', class: 'o3t main', onclick: () => ask('files.run', { path: P.file.path, verb: 'openas' }) }, 'Open with another app'), el('button', { type: 'button', class: 'o3t', onclick: () => back() }, 'Back to your videos'))); fail.hidden = false }
-  video.addEventListener('error', () => { if (P.file && video.getAttribute('src')) failed(/\.(avi|wmv|mkv)$/i.test(P.file.name) ? 'Workstation\'s player doesn\'t know this kind of video.' : 'The file may be damaged, or made in a way this player doesn\'t know.') })
+  video.addEventListener('error', () => { if (P.file && video.getAttribute('src')) failed(/\.(avi|wmv|mkv)$/i.test(P.file.name) ? 'Win.lumen\'s player doesn\'t know this kind of video.' : 'The file may be damaged, or made in a way this player doesn\'t know.') })
   // ---- subtitles beside the video, found by themselves
   async function subsFor(f) { const r = await own('near', { path: f.path }); if (P.file !== f || !r.ok || !r.data.subs.length) { dress(); return } P.subs = r.data.subs; await useSub(0); dress() }
   async function useSub(i) {

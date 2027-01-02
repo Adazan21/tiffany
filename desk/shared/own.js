@@ -9,7 +9,7 @@ import { feel } from './motion.js'
 // ---- the engine: own(what, {...}) -> { ok, data | error }; news(f) hears {t:'own', ev} (another window changed the notes)
 let seq = 0; const me = Math.random().toString(36).slice(2, 8), waiting = new Map(), ears = new Set()
 on('own', m => { if (m.id) { const f = waiting.get(m.id); if (f) { waiting.delete(m.id); f(m) } } else if (m.ev) for (const f of ears) f(m) })
-export const own = (what, o = {}, ms = 20000) => new Promise(ok => { const id = 'own' + me + ++seq; waiting.set(id, ok); engine({ t: 'own.' + what, id, ...o }); setTimeout(() => { if (waiting.delete(id)) ok({ ok: false, error: 'Workstation did not answer in time.' }) }, ms) })
+export const own = (what, o = {}, ms = 20000) => new Promise(ok => { const id = 'own' + me + ++seq; waiting.set(id, ok); engine({ t: 'own.' + what, id, ...o }); setTimeout(() => { if (waiting.delete(id)) ok({ ok: false, error: 'Win.lumen did not answer in time.' }) }, ms) })
 export const news = f => { ears.add(f); return () => ears.delete(f) }
 
 // ---- your folders (Documents, Pictures, Music, Videos), where Windows really keeps them (moved to OneDrive or another drive, say): the

@@ -13,7 +13,7 @@ export const PROMPTS = {
   browser: ['Summarise this page', 'Find on this page…', 'Compare tabs'],
   web: ['Build me a landing page for…', 'Make it work on phones', 'Add a pricing section', 'Check it on a phone'], /* studio: web */
 }
-const NAMES = { photo: 'Photo', video: 'Video', motion: 'Motion', blender: 'Blender', godot: 'Workstation Engine', browser: 'the browser', web: 'Web' }
+const NAMES = { photo: 'Photo', video: 'Video', motion: 'Motion', blender: 'Blender', godot: 'Win.lumen Engine', browser: 'the browser', web: 'Web' }
 const HINT = { web: 'Say what the site is for and she builds it in front of you, section by section, with the code beside it.', browser: 'She reads this page when you ask, and can click and type for you. Passwords stay yours, and she asks before anything that pays.' }
 const css = () => { if (document.querySelector('link[data-saip]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ai.css', import.meta.url).href; l.dataset.saip = '1'; document.head.append(l) }
 

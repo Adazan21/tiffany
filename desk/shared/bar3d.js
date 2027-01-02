@@ -13,6 +13,7 @@
 import { el, host, engine, on as hear, emit, away, rest, size } from './link.js'
 import { openApp, appDef } from './appwin.js'
 import { feel, calm } from './motion.js'
+import { fit as fitWin, groupKey, hidden as ownWin } from './winmatch.js' /* which key a window belongs on, and Workstation's own windows that never show */
 import { liquidGlass } from './liquidglass.js' /* the apps' bar as liquid glass: their colours flowing in swirls under the keys */
 const IDS = ['brain', 'mic', 'play', 'chat2', 'web', 'pic', 'gear']
 // line drawings on a 24 by 24 grid, drawn in the theme's light (the colour comes from CSS; these are only the shapes)
@@ -164,7 +165,7 @@ export function bar3d({ S }) {
     // an app's key: one for each app (several windows of one app share it, as Windows groups them: the same app id, else the same program,
     // else, for Workstation's own windows, the same page), made when its first window opens and kept while any of them is open. With one
     // window it is that window's key, exactly as before; with several, see "several windows of one app" below
-    const gkOf = w => w.aumid ? 'id:' + low(w.aumid) : w.exe ? 'exe:' + low(w.exe) : w.app ? 'app:' + low(w.app) : 'w:' + w.hwnd
+    const gkOf = groupKey /* winmatch.js: a browser's windows under one key whatever profile id each carries, an updated app's versions alike */
     const tail = t => { const m = /\s[-\u2014|]\s([^-\u2014|]+)$/.exec(String(t || '').trim()); return m ? m[1].trim() : '' } /* "Shopping list - Notepad": Notepad */
     const appName = o => { if (o.p) return o.p.name; const t = o.wins.map(a => tail(a.w.title) || String(a.w.title || '').trim()); return t[0] && t.every(x => x === t[0]) ? t[0] : (o.wins[0]?.w.app || 'App') } /* the app's name: what all its windows' titles end with (a title with nothing before it is the name itself), else its program's */
     const last1 = o => o.wins.reduce((b, a) => (recent.get(a.w.hwnd) ?? 0) > (recent.get(b.w.hwnd) ?? 0) ? a : b, o.wins[0]) /* the window of them used last */
@@ -484,13 +485,13 @@ export function bar3d({ S }) {
     addEventListener('resize', later)
     // the shell core's news
     let opens = 0; const win = w => ({ w, at: ++opens }) /* a window as the bar keeps it; at: its place in the order windows opened */
-    function windows(l) { const seen = new Set(); for (const w of Array.isArray(l) ? l : []) { seen.add(w.hwnd); const a = list.get(w.hwnd) ?? win(w); a.w = { ...a.w, ...w }; list.set(w.hwnd, a); if (w.active) front = w.hwnd } for (const h of [...list.keys()]) if (!seen.has(h)) list.delete(h); noteOpen(); later() }
+    function windows(l) { const seen = new Set(); for (const w of Array.isArray(l) ? l : []) { if (ownWin(w)) continue; seen.add(w.hwnd); const a = list.get(w.hwnd) ?? win(w); a.w = { ...a.w, ...w }; list.set(w.hwnd, a); if (w.active) front = w.hwnd } for (const h of [...list.keys()]) if (!seen.has(h)) list.delete(h); noteOpen(); later() }
     function icons(l) { const seen = new Set(); for (const d of Array.isArray(l) ? l : []) { seen.add(d.key); const t = trays.get(d.key) ?? { d }; t.d = d; trays.set(d.key, t); if (!t.b) { paintTray(t); keep(t.b); trayRow.append(t.b) } else paintTray(t) } for (const [k, t] of trays) if (!seen.has(k)) { drop(t.b); trays.delete(k) } later() }
     async function fetchAll() { const [w, t] = await Promise.all([ask('windows'), ask('tray')]); if (w.ok) windows(w.data); if (t.ok) icons(t.data) }
     const EV = {
-      'win.add': w => { const a = list.get(w.hwnd); if (a) a.w = { ...a.w, ...w }; else list.set(w.hwnd, win(w)); noteOpen(); later() },
+      'win.add': w => { if (ownWin(w)) return; const a = list.get(w.hwnd); if (a) a.w = { ...a.w, ...w }; else list.set(w.hwnd, win(w)); noteOpen(); later() },
       'win.change': w => { const a = list.get(w.hwnd); if (a) { a.w = { ...a.w, ...w }; noteOpen(); later() } },
-      'win.flash': w => { const a = list.get(w.hwnd); if (a) { a.w = { ...a.w, ...w, flashing: true }; later() } else EV['win.add']({ ...w, flashing: true }) },
+      'win.flash': w => { if (ownWin(w)) return; const a = list.get(w.hwnd); if (a) { a.w = { ...a.w, ...w, flashing: true }; later() } else EV['win.add']({ ...w, flashing: true }) },
       'win.icon': d => { for (const a of list.values()) if (a.w.exe && a.w.exe.toLowerCase() === d.exe?.toLowerCase()) a.w.icon = d.icon; later() },
       'win.remove': w => { if (list.delete(w.hwnd)) { if (front === w.hwnd) front = 0; noteOpen(); later() } },
       'win.active': w => { if (w.desk) return; /* the desktop itself took the keyboard (a click on the bar): the app in front stays lit */ const h = list.has(w.hwnd) ? w.hwnd : list.has(w.owner) ? w.owner : 0; front = h; const a = list.get(h); if (a?.w.flashing) a.w.flashing = false; later() },
@@ -499,7 +500,8 @@ export function bar3d({ S }) {
       'tray.remove': d => { const t = trays.get(d.key); if (t) { drop(t.b); trays.delete(d.key); later() } },
       'tray.balloon': d => emit({ t: 'toast', text: [d.app, d.title, d.text].filter(Boolean).join(': ').slice(0, 300) }),
       'screens.changed': () => { sent = ''; spots = ''; later() }, /* screens or scaling changed: measure again and say so */
-      'fullscreen': d => { if (!d.device || d.device === device) document.body.classList.toggle('full3d', !!d.on) }, /* a game or film fills this screen: the bar rests (nothing lifts) until it ends */
+      'fullscreen': d => { if (!d.device || d.device === device) { document.body.classList.toggle('full3d', !!d.on); window.__askOpen?.(window.__askWant?.() ?? false) } },
+      'maxtop': d => { if (d.device && d.device !== device) return; document.body.classList.toggle('appmax', !!d.on); window.__askOpen?.(window.__askWant?.() ?? false) }, /* a maximised app in front (the core, AppBar.cs): the typing bar steps away, and comes back when it goes */ /* a game or film fills this screen: the bar rests (nothing lifts) until it ends */
       'keys': d => { const m = /^app:(\d+)$/.exec(d.action ?? ''); if (!m) return emit({ t: 'shell.key', action: d.action }) /* the launcher, Files, Run box, power, quick settings...: for the screens that will show them */; const a = slots()[+m[1] - 1]; if (a) keyNum(a) }, /* Win+1..9, Win+0: the Nth key, counted as the bar shows them: pinned apps first, then the other open apps (those behind "more" come after); pressed again and again, an app's windows one after another */
       'files.open': d => emit({ t: 'files.open', ...d }), /* a folder something asked Windows to open: for Files */
     }
@@ -515,15 +517,7 @@ export function bar3d({ S }) {
     // Windows' order. Right-click an app key: "Pin to bar"; a pinned key: "Unpin from bar". Drag a pinned key along the bar to move it.
     const pins = [] /* {p: the pin as kept, b: its key, wins: its open windows, most recent first} */, pics = new Map(), recent = new Map(); let tick = 0, importing = false, dragged = false
     const low = v => String(v ?? '').toLowerCase()
-    const fit3 = (p, w) => { /* how surely window w is pin p's: 0 not at all, 4 the same app id */
-      if (p.special === 'files') return !w.exe && w.app === 'Files' ? 3 : 0
-      const e = low(w.exe); if (!e) return 0 /* Workstation's own windows (Settings, Calculator...) are never another app's */
-      if (p.aumid && w.aumid && low(p.aumid) === low(w.aumid)) return 4
-      if (p.aumid && w.aumid && /_crx_/i.test(w.aumid)) return 0 /* a web app the browser opened as an app of its own */
-      if (p.exe && low(p.exe) === e) return 3
-      if (p.exeName && e.split('\\').pop() === low(p.exeName) && (!p.under || e.startsWith(low(p.under)))) return 2
-      return p.under && e.startsWith(low(p.under)) ? 1 : 0
-    }
+    const fit3 = fitWin /* winmatch.js: the same app id, its per-profile ids, the same browser, program, folder (and its version folders), Store package */
     // keys making room: where every key on the bar stood, and after a change each one slides from there on a real spring (motion.js: it carries
     // its speed past its place a touch and settles, run by the browser's own animations, so nothing runs once they land). A key that has further
     // to go sets off faster; a new app key drops in from above with weight, squashes as it
@@ -587,7 +581,15 @@ export function bar3d({ S }) {
       for (const x of [...pins]) if (!ks.has(x.p.key)) { pins.splice(pins.indexOf(x), 1); if (x.b) drop(x.b) }
       const by = new Map(pins.map(x => [x.p.key, x])); pins.length = 0
       for (const p of want) { if (pins.some(x => x.p.key === p.key)) continue; const x = by.get(p.key) ?? { p, wins: [] }; x.p = p; pins.push(x); if (!x.b) { paintPin(x); keep(x.b) } }
-      if (on && sep.parentNode === shelf) later()
+      if (on && sep.parentNode === shelf) later(); refill()
+    }
+    /* a pin kept by an older bar has only its name and app id ({app:'Brave'}): nothing to know its windows by, so each opened a key of its own
+       beside it. Asked once of the core (pins.make, as a new pin would be) and kept with its program, folder and app id; its key stays */
+    const refilled = new Set()
+    function refill() {
+      if (!linked) return
+      for (const x of pins) { const p = x.p; if (p.special || !p.app || p.exe || p.aumid || p.target || refilled.has(p.key)) continue; refilled.add(p.key)
+        ask('pins.make', { app: p.app }).then(r => { const d = r.ok && r.data; if (!d || !pins.includes(x)) return; if (d.icon) pics.set(p.key, d.icon); x.p = keepPin({ ...d, ...p, key: p.key, name: p.name }); save(); later() }) }
     }
     function add(p) {
       if (!p?.key || !p.name || pins.some(x => x.p.key === p.key || p.app && x.p.app === p.app)) return
@@ -624,7 +626,7 @@ export function bar3d({ S }) {
         el('div', { class: 'mhead3d' }, el('i', { class: 'mico3d' + (ic ? '' : ' noimg'), style: ic ? `--img:url("${ic}")` : '' }), el('span', {}, el('b', {}, p.name), el('small', {}, n ? (n === 1 ? 'Open' : n + ' windows open') : 'Pinned to the bar'))),
         ...(a ? [up ? pick('Minimise', 'Down to the bar; its key stays', () => ask('window.minimize', { hwnd: a.w.hwnd })) : pick('Bring it forward', a.w.minimized ? 'It is minimised' : 'In front of the other windows', () => ask('window.focus', { hwnd: a.w.hwnd })),
           pick('Open another', p.special === 'files' ? 'A new Files window' : 'Starts it again, as its shortcut does', () => start(x)),
-          pick(n === 1 ? 'Close' : `Close all ${n} windows`, 'As its own X button does: it can still ask to save first', () => { for (const w of x.wins) ask('window.close', { hwnd: w.w.hwnd }) })] : [pick('Open', p.special === 'files' ? 'Workstation\'s Files' : '', () => start(x))]),
+          pick(n === 1 ? 'Close' : `Close all ${n} windows`, 'As its own X button does: it can still ask to save first', () => { for (const w of x.wins) ask('window.close', { hwnd: w.w.hwnd }) })] : [pick('Open', p.special === 'files' ? 'Win.lumen\'s Files' : '', () => start(x))]),
         pick('Unpin from bar', n ? 'Its key goes when it closes' : 'Its key goes from the bar', () => unpin(x)),
         pick('Cancel', '', () => {}))
       menu.by = b; document.body.append(menu); const r = b.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight
@@ -659,6 +661,7 @@ export function bar3d({ S }) {
     const shellBar = () => { const B = document.body.classList; return B.contains('desk3d') || B.contains('barwin') || B.contains('nobar') }
     function askOpen(to, { hand = false, type = false } = {}) {
       to = !!to; const B = document.body.classList
+      if (to && !hand && (B.contains('appmax') || B.contains('full3d'))) to = false /* a full-screen or maximised app is in front: the typing bar waits out of the way (Tiffany's key still opens it by hand) */
       if (!shellBar()) { if (B.contains('askopen') || B.contains('askshut')) { B.remove('askopen', 'askshut'); window.__bar3d?.relay?.() } return }
       if (hand) window.__askHand?.(to)
       tiffanyKey.setAttribute('aria-pressed', String(to)); tiffanyKey.setAttribute('aria-label', to ? 'Tiffany, put the typing bar away' : 'Tiffany, open the typing bar'); tiffanyKey.dataset.name = to ? 'Tiffany · put the typing bar away' : 'Tiffany · open the typing bar'; if (T.for === tiffanyKey) words()
